@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head><title>Library Quality</title></head>
+<body>
+<div id="libraryQuality100Page" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-input,emby-checkbox">
+<div data-role="content"><div class="content-primary">
+<!-- LQ_STYLES -->
+<div class="tc-head"><h2>Library Quality</h2><span class="tc-version">1.0.0</span></div>
+<nav class="tc-tabs" role="tablist" aria-label="Library Quality"><button type="button" data-tab="quality" role="tab" aria-selected="true">Qualité</button><button type="button" data-tab="tags" role="tab" aria-selected="false">Tags</button><button type="button" data-tab="maintenance" role="tab" aria-selected="false">Maintenance</button><button type="button" data-tab="history" role="tab" aria-selected="false">Sauvegardes</button><button type="button" data-tab="settings" role="tab" aria-selected="false">Paramètres</button></nav>
+<div id="tcActivity" class="tc-toolbar">
+ <div id="tcStatus" role="status" aria-live="polite">Chargement…</div>
+ <button id="tcCancel" type="button" class="tc-compact" hidden disabled>Annuler le traitement</button>
+</div>
+<div id="tcLastResult" hidden></div>
+<section data-panel="quality">
+ <div class="tc-panel">
+  <div class="tc-toolbar"><h3 class="tc-grow">Qualité des bibliothèques</h3><button id="lqScan" type="button" class="raised button-submit emby-button" data-lock>Analyser</button><button id="lqExport" type="button" class="raised emby-button" data-lock disabled>Exporter CSV</button></div>
+  <p class="tc-muted">Analyse manuelle, en lecture seule. Score moyen par média : 100 % sans défaut pénalisant, 90 % avec des avertissements uniquement, 0 % avec au moins une anomalie active. Les éléments à vérifier et les défauts ignorés ne pénalisent pas le score.</p>
+  <div id="lqSummary"></div>
+ </div>
+ <div id="lqResults" class="tc-panel" hidden>
+  <h3>Rapport</h3>
+  <div class="tc-toolbar"><select id="lqFilterLibrary" aria-label="Bibliothèque"></select><select id="lqFilterType" aria-label="Type de média"></select><select id="lqSeverity" aria-label="Gravité"><option value="all">Toutes les gravités</option><option value="anomaly">Anomalies</option><option value="warning">Avertissements</option><option value="review">À vérifier</option></select><select id="lqFilterIssue" aria-label="Type d’anomalie"></select><select id="lqFilterIgnored" aria-label="Anomalies ignorées"><option value="active">Actives</option><option value="ignored">Ignorées</option><option value="all">Toutes</option></select></div>
+  <div class="tc-toolbar"><label for="lqFrom">Ajout depuis</label><input id="lqFrom" type="date"><label for="lqTo">Jusqu'au</label><input id="lqTo" type="date"><input id="lqSearch" type="search" placeholder="Rechercher un média"></div>
+  <div class="tc-toolbar"><button id="lqSelectPage" class="tc-compact" type="button" data-lock>Sélectionner les anomalies affichées</button><button id="lqClearSelection" class="tc-compact" type="button" data-lock>Vider la sélection</button><button id="lqIgnoreSelected" class="tc-compact" type="button" data-lock>Ignorer la sélection</button><button id="lqRestoreSelected" class="tc-compact" type="button" data-lock>Réactiver la sélection</button><span id="lqSelectedCount" class="tc-muted"></span></div><div id="lqList"></div><div id="lqPages" class="tc-toolbar"></div>
+ </div>
+</section><section data-panel="tags" hidden><div id="tcStats" class="tc-stats"></div>
+ <div id="tcAccess" class="tc-warning" hidden></div>
+ <div class="tc-panel">
+  <div class="tc-toolbar"><h3 class="tc-grow">Inventaire des tags</h3><button id="tcRefresh" type="button" class="raised emby-button" data-lock>Actualiser l'inventaire</button></div>
+  <div class="tc-toolbar">
+   <input id="tcSearch" type="search" placeholder="Rechercher un tag" aria-label="Rechercher un tag">
+   <select id="tcFilter" aria-label="Statut du tag"><option value="all">Tous les tags</option><option value="selected">Autorisés</option><option value="rejected">Non autorisés</option><option value="alias">Fusionnés</option></select>
+   <select id="tcTagType" aria-label="Type de média"><option value="all">Tous les types</option><option value="Movie">Films</option><option value="Series">Séries</option><option value="Episode">Épisodes</option><option value="BoxSet">Collections</option></select>
+   <select id="tcSort" aria-label="Trier les tags"><option value="alpha">A → Z</option><option value="count">Plus utilisés</option><option value="countAsc">Moins utilisés</option></select>
+  </div>
+  <div class="tc-toolbar"><button id="tcSelectAll" type="button" class="tc-compact" data-lock>Cocher les résultats</button><button id="tcClearAll" type="button" class="tc-compact" data-lock>Décocher les résultats</button></div>
+  <div id="tcTagMedia" class="tc-panel" hidden></div><div id="tcTagList"></div><div id="tcTagPages" class="tc-toolbar"></div>
+ </div>
+<details class="tc-panel" id="tcAllowedDetails"><summary>Liste blanche détaillée</summary> <div class="tc-panel">
+  <div class="tc-toolbar"><h3 id="tcAllowedTitle" class="tc-grow">Liste blanche</h3><input id="tcAllowedSearch" type="search" placeholder="Rechercher dans les tags autorisés" aria-label="Rechercher dans les tags autorisés"></div>
+  <div id="tcAllowedList" class="tc-tags tc-allowed"></div>
+  <p class="tc-muted">Seuls ces tags et les cibles de fusion sont conservés dans le périmètre choisi. Inventaire des films, séries, épisodes et collections. Le compteur indique les médias qui portent déjà le tag.</p>
+ </div>
+</details><details class="tc-panel" id="tcAliasDetails"><summary>Règles de fusion</summary>
+ <div class="tc-panel">
+  <h3>Nouvelle règle de fusion</h3>
+  <p>Un alias est remplacé par le tag cible autorisé. Aucun rapprochement approximatif n'est effectué.</p>
+  <div class="tc-form">
+   <label>Tag source<input id="tcAliasSource" type="text" list="tcSourceOptions" maxlength="1024" placeholder="Sci-Fi" data-lock></label>
+   <label>Tag cible<input id="tcAliasTarget" type="text" list="tcTargetOptions" maxlength="1024" placeholder="Science-fiction" data-lock></label>
+   <button id="tcAliasAdd" type="button" class="raised button-submit emby-button" data-lock>Ajouter la fusion</button>
+  </div>
+  <datalist id="tcSourceOptions"></datalist><datalist id="tcTargetOptions"></datalist>
+  <p class="tc-muted">Une nouvelle cible peut être créée avec la fusion. L'ancien tag sera retiré de la liste blanche s'il en fait partie, après confirmation.</p>
+ </div>
+ <div class="tc-panel"><div class="tc-toolbar"><h3 id="tcAliasTitle" class="tc-grow">Règles enregistrées</h3><input id="tcAliasSearch" type="search" placeholder="Rechercher une règle" aria-label="Rechercher une fusion"></div><div id="tcAliasList"></div></div>
+</details><details class="tc-panel"><summary>Répartition de l’inventaire</summary><article class="tc-panel"><h3>Répartition des médias</h3><div id="tcDistribution"></div></article><button id="tcDashInventory" type="button" class="tc-compact" data-lock>Actualiser les compteurs</button></details></section><section data-panel="maintenance" hidden>
+ <div class="tc-panel">
+  <h3 id="tcRuleHeading">Règles à exécuter</h3>
+  <div id="tcBatchRules" class="tc-checklist" role="group" aria-labelledby="tcRuleHeading"></div>
+  <div id="tcPreviewScope"></div>
+  <p id="tcRuleDescription" class="tc-muted"></p>
+  <div class="tc-toolbar"><button id="tcPreview" type="button" class="raised button-submit emby-button" data-lock>Simuler</button><button id="tcExecute" type="button" class="raised button-submit emby-button" data-lock>Exécuter</button><button id="tcApply" type="button" class="raised emby-button" data-lock disabled>Appliquer la règle</button></div>
+ </div>
+ <div id="tcPreviewResult"></div>
+ <div id="tcPreviewFilters" class="tc-toolbar" hidden>
+  <input id="tcItemSearch" type="search" placeholder="Rechercher un média ou un tag" aria-label="Rechercher un média ou un tag">
+  <select id="tcItemType" aria-label="Type de média"><option value="all">Tous les types</option><option value="Movie">Films</option><option value="Series">Séries</option><option value="Episode">Épisodes</option><option value="BoxSet">Collections</option></select>
+ </div>
+ <div id="tcPreviewList"></div><div id="tcPreviewPages" class="tc-toolbar"></div>
+<details class="tc-panel" id="tcSchedules"><summary>Planification et actions individuelles</summary>
+ <div class="tc-toolbar"><button id="tcBatchShortcut" type="button" class="raised button-submit emby-button" data-lock>Choisir les règles à simuler</button></div>
+ <div id="tcRules" class="tc-grid"></div>
+ <p class="tc-muted">Les tâches sont indépendantes. Les horaires se règlent dans Administration &gt; Tâches planifiées. Les simulations n'écrivent aucune donnée. Enregistre les modifications avant d'activer une tâche.</p>
+</details><details class="tc-panel" id="tcLockDetails"><summary>Verrouillages avancés</summary>
+ <div class="tc-panel">
+  <h3>Politique de verrouillage</h3>
+  <div class="tc-toolbar"><label for="tcLockType">Type de média</label><select id="tcLockType" data-lock><option value="*">Tous les types (règle générale)</option></select></div>
+  <p class="tc-muted">La règle générale s'applique à tous les médias. Chaque type peut la remplacer champ par champ. Un verrouillage complet reste inchangé.</p>
+  <div id="tcLockFields"></div>
+  <div class="tc-toolbar"><button id="tcLockReset" type="button" class="tc-compact" data-lock>Réinitialiser ce type</button><button id="tcLockSim" type="button" class="raised emby-button" data-lock>Simuler les verrouillages</button></div>
+ </div>
+</details><details class="tc-panel"><summary>Dernière opération et échéances</summary><article class="tc-panel"><h3>Dernière opération</h3><div id="tcLastRun"></div></article><article class="tc-panel"><h3>Tâches planifiées</h3><div id="tcScheduleSummary"></div></article><button id="tcDashRefresh" class="tc-compact" type="button" data-lock>Actualiser</button><button id="tcDashPreview" class="tc-compact" type="button" data-lock>Revenir aux règles</button></details></section><section data-panel="history" hidden><article class="tc-panel"><h3>Sauvegardes et bilan</h3><div id="tcBackupSummary"></div></article>
+ <div class="tc-panel">
+  <h3>Sauvegardes</h3><p>Une restauration ne remplace jamais des valeurs qui ont changé depuis l’opération. Pour annuler un lot, restaure ses sauvegardes de la plus récente à la plus ancienne.</p>
+  <div class="tc-toolbar">
+   <button id="tcHistoryRefresh" type="button" class="raised emby-button" data-lock>Actualiser</button>
+   <button id="tcImportBackup" type="button" class="raised emby-button" data-lock>Importer une sauvegarde</button>
+   <button id="tcPrune" type="button" class="raised emby-button" data-lock>Appliquer la rétention</button>
+   <input id="tcBackupFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p id="tcRetentionInfo" class="tc-muted"></p>
+  <div id="tcHistoryList"></div><div id="tcHistoryPages" class="tc-toolbar"></div>
+ </div>
+</section><section data-panel="settings" hidden><details class="tc-panel" id="tcQualitySettings"><summary>Règles de contrôle qualité</summary> <div class="tc-panel">
+  <h3>Règles de contrôle</h3>
+  <p class="tc-muted">Par défaut, tous les types et toutes les bibliothèques sont sélectionnés. Les contrôles sont adaptés à chaque type. Choisis un type ou une bibliothèque uniquement pour le personnaliser.</p>
+  <div class="tc-toolbar"><label for="lqType">Type de média (facultatif)</label><select id="lqType" data-lock></select><label for="lqLibrary">Bibliothèque</label><select id="lqLibrary" data-lock></select></div>
+  <p id="lqInherited" class="tc-muted"></p>
+  <div id="lqChecks" class="tc-tags"></div>
+  <div class="tc-toolbar"><button id="lqSave" type="button" class="raised emby-button" data-lock>Enregistrer les règles</button><button id="lqReset" type="button" class="tc-compact" data-lock>Rétablir les règles par défaut / héritées</button></div>
+ </div>
+</details><details class="tc-panel" id="tcScopeDetails"><summary>Périmètre du nettoyage des tags</summary>
+ <div class="tc-panel"><h3>Types de médias (nettoyage des tags)</h3><div id="tcTypes" class="tc-checklist"></div></div>
+ <div class="tc-panel">
+  <h3>Bibliothèques</h3>
+  <label><input id="tcAllLibraries" type="checkbox" data-lock> Toutes les bibliothèques</label>
+  <div id="tcLibraries" class="tc-checklist"></div>
+  <p class="tc-muted">Ce périmètre concerne exclusivement la suppression/fusion des tags. Les autres règles parcourent toutes les bibliothèques. Une collection sans rattachement à une bibliothèque sélectionnée n'est pas modifiée en mode ciblé.</p>
+ </div>
+ <div id="tcScopeSummary" class="tc-panel"></div>
+</details>
+ <div class="tc-panel">
+  <h3>Conservation des sauvegardes</h3>
+  <label>Durée en jours : <input id="tcRetention" type="number" min="0" max="3650" step="1" value="0" data-lock></label>
+  <p class="tc-muted">0 = aucune suppression automatique. Les sauvegardes de nettoyages anciens terminés sont purgées, sauf la plus récente. Les sauvegardes importées ou interrompues restent conservées.</p>
+ </div>
+ <div class="tc-panel">
+  <h3>Configuration</h3>
+  <div class="tc-toolbar">
+   <button id="tcExportConfig" type="button" class="raised emby-button" data-lock>Exporter la configuration</button>
+   <button id="tcImportConfig" type="button" class="raised emby-button" data-lock>Importer une configuration</button>
+   <input id="tcConfigFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="tc-muted">Liste blanche, fusions, périmètre, verrouillages, rétention et planification. L'import désactive la planification jusqu'à ta confirmation.</p>
+ </div>
+<div class="tc-panel"><h3>Exceptions de qualité</h3><button id="lqPrune" type="button" class="tc-compact" data-lock>Nettoyer les références aux médias supprimés</button><p class="tc-muted">Supprime seulement les exceptions associées à des médias absents de Jellyfin.</p></div></section><div class="tc-footer">
+ <span id="tcDirty" class="tc-muted">Chargement de la configuration…</span>
+ <div class="tc-toolbar" style="margin:0">
+  <button id="tcReload" type="button" class="raised emby-button" data-lock>Recharger</button>
+  <button id="tcSave" type="button" class="raised button-submit emby-button" data-lock>Enregistrer</button>
+ </div>
+</div>
+</div></div>
+<!-- LQ_SCRIPT -->
+</div>
+</body>
+</html>

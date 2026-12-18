@@ -1,0 +1,14 @@
+{
+  "guid": "fdfdb2b7-ae3b-4c54-aa23-4163dc5ccb9b",
+  "name": "Library Quality",
+  "overview": "Library quality audit and metadata maintenance",
+  "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
+  "owner": "floxiby",
+  "category": "Maintenance",
+  "version": "1.0.0.0",
+  "targetAbi": "12.4.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "changelog": "Initial public release based on validated 0.6.0: unified quality audit, safe metadata maintenance, complete configuration export, and protected batch backups.",
+  "imagePath": "thumb.png"
+}

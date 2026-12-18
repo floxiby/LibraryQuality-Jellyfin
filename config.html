@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html>
+<head><title>Library Quality</title></head>
+<body>
+<div id="libraryQuality100Page" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-input,emby-checkbox">
+<div data-role="content"><div class="content-primary">
+<style>
+#libraryQuality100Page{--tc-accent:#00a4dc;--tc-line:rgba(127,127,127,.32);--tc-card:rgba(127,127,127,.075);--tc-radius:10px}
+#libraryQuality100Page .tc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+#libraryQuality100Page h2,#libraryQuality100Page h3,#libraryQuality100Page h4{margin:0 0 10px}
+#libraryQuality100Page .tc-head h2{margin:0;font-size:1.75em}
+#libraryQuality100Page .tc-version{font-size:.77em;padding:4px 9px;border-radius:20px;border:1px solid var(--tc-line);opacity:.85}
+#libraryQuality100Page .tc-tabs{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--tc-line);margin:0 0 14px}
+#libraryQuality100Page .tc-tabs button{border:0;background:transparent;color:inherit;padding:12px 9px;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}
+#libraryQuality100Page .tc-tabs button[aria-selected="true"]{font-weight:600;border-bottom-color:var(--tc-accent);color:inherit}
+#libraryQuality100Page .tc-panel{border:1px solid var(--tc-line);border-radius:var(--tc-radius);padding:16px;margin:12px 0;background:var(--tc-card);min-width:0}
+#libraryQuality100Page .tc-panel p{margin:8px 0 12px}
+#libraryQuality100Page .tc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+#libraryQuality100Page .tc-grid>.tc-panel{margin:0}
+#libraryQuality100Page #tcRules{grid-template-columns:repeat(2,minmax(0,1fr))}
+#libraryQuality100Page #tcRules>.tc-panel{display:flex;flex-direction:column}
+#libraryQuality100Page #tcRules>.tc-panel>p{flex:1}
+@media(max-width:680px){#libraryQuality100Page #tcRules{grid-template-columns:minmax(0,1fr)}}
+#libraryQuality100Page .tc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:9px;margin:12px 0}
+#libraryQuality100Page .tc-stat{padding:14px;border:1px solid var(--tc-line);border-radius:var(--tc-radius);background:var(--tc-card);min-width:0}
+#libraryQuality100Page .tc-stat strong{font-size:1.65em;display:block;margin:4px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#libraryQuality100Page .tc-muted{opacity:.79;font-size:.88em}
+#libraryQuality100Page .tc-warning{border-left:3px solid #e8ad4c;padding:9px 12px;background:rgba(237,180,76,.1);border-radius:4px;margin:12px 0;overflow-wrap:anywhere}
+#libraryQuality100Page .tc-ok{border-left:3px solid #44b477;padding:9px 12px;background:rgba(68,180,119,.09);border-radius:4px}
+#libraryQuality100Page .tc-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+#libraryQuality100Page .tc-toolbar input[type="search"]{flex:1;min-width:140px}
+#libraryQuality100Page input:not([type=checkbox]):not([type=file]),#libraryQuality100Page select{color:inherit;background:transparent;border:1px solid var(--tc-line);border-radius:7px;padding:9px;max-width:100%;box-sizing:border-box;font:inherit}
+#libraryQuality100Page select option{background:var(--theme-background-color,#202020);color:var(--theme-text-color,#fff)}
+#libraryQuality100Page input[type=checkbox]{accent-color:var(--tc-accent);width:18px;height:18px;flex-shrink:0;cursor:pointer}
+#libraryQuality100Page button:disabled,#libraryQuality100Page input:disabled,#libraryQuality100Page select:disabled{opacity:.45;cursor:default}
+#libraryQuality100Page .tc-compact{background:transparent;color:inherit;border:1px solid var(--tc-line);border-radius:6px;padding:6px 9px;cursor:pointer;font:inherit;font-size:.85em}
+#libraryQuality100Page .tc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--tc-line);min-width:0}
+#libraryQuality100Page .tc-row:last-child{border-bottom:0}
+#libraryQuality100Page .tc-grow{flex:1;min-width:145px;overflow-wrap:anywhere}
+#libraryQuality100Page .tc-count{font-variant-numeric:tabular-nums;font-weight:600}
+#libraryQuality100Page .tc-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0;overflow-wrap:anywhere}
+#libraryQuality100Page .tc-allowed{max-height:270px;overflow-y:auto;padding:3px}
+#libraryQuality100Page .tc-pill{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:5px 10px;border:1px solid var(--tc-line);background:rgba(127,127,127,.11);max-width:100%;overflow-wrap:anywhere}
+#libraryQuality100Page .tc-pill.removed{color:inherit;background:rgba(180,46,46,.18);border-color:#b85454;text-decoration:line-through}
+#libraryQuality100Page .tc-pill.kept{color:inherit;background:rgba(45,157,92,.16);border-color:#479c69}
+#libraryQuality100Page .tc-pill .tc-remove{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 3px;font-size:1.12em;line-height:1}
+#libraryQuality100Page .tc-entry{padding:14px 0;border-bottom:1px solid var(--tc-line);overflow-wrap:anywhere}
+#libraryQuality100Page .tc-entry:last-child{border:0}
+#libraryQuality100Page .tc-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+#libraryQuality100Page .tc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+#libraryQuality100Page .tc-form label{display:flex;flex-direction:column;gap:6px}
+#libraryQuality100Page .tc-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:10px 0}
+#libraryQuality100Page .tc-checklist label{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--tc-line);border-radius:7px;overflow-wrap:anywhere}
+#libraryQuality100Page .tc-barline{display:grid;grid-template-columns:100px 1fr 54px;gap:8px;align-items:center;margin:10px 0;font-size:.88em}
+#libraryQuality100Page .tc-track{border-radius:10px;background:rgba(127,127,127,.2);height:8px;overflow:hidden}
+#libraryQuality100Page .tc-fill{height:100%;background:var(--tc-accent);border-radius:10px}
+#libraryQuality100Page #tcActivity{margin:10px 0;min-height:1.3em}
+#libraryQuality100Page #tcStatus{overflow-wrap:anywhere;min-width:0}
+#libraryQuality100Page #tcCancel{margin:0}
+#libraryQuality100Page .tc-footer{position:sticky;bottom:0;padding:10px 0;margin-top:16px;z-index:2;background:var(--theme-background-color,#202020);border-top:1px solid var(--tc-line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#libraryQuality100Page .tc-footer button{margin:0}
+#libraryQuality100Page [hidden]{display:none!important}
+@media(max-width:600px){#libraryQuality100Page .tc-columns{grid-template-columns:1fr}#libraryQuality100Page .tc-tabs button{font-size:.9em;padding:9px 6px}#libraryQuality100Page .tc-panel{padding:12px}#libraryQuality100Page .tc-grow{min-width:100px}}
+#libraryQuality100Page #lqChecks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#libraryQuality100Page #lqChecks input{width:auto;margin:0}
+#libraryQuality100Page #lqList .tc-pill{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#libraryQuality100Page #lqResults input,#libraryQuality100Page #lqResults select{max-width:100%;min-width:0}
+#libraryQuality100Page details>summary{cursor:pointer;font-weight:600;padding:5px 0}
+#libraryQuality100Page details[open]>summary{margin-bottom:10px}
+#libraryQuality100Page .tc-severity{font-size:.85em;font-weight:600}
+#libraryQuality100Page .tc-severity.anomaly{color:#ef7777}
+#libraryQuality100Page .tc-severity.warning{color:#e0b464}
+#libraryQuality100Page .tc-severity.review{color:inherit;opacity:.72}
+#libraryQuality100Page .tc-rename{width:100%;margin:4px 0}
+</style>
+<div class="tc-head"><h2>Library Quality</h2><span class="tc-version">1.0.0</span></div>
+<nav class="tc-tabs" role="tablist" aria-label="Library Quality"><button type="button" data-tab="quality" role="tab" aria-selected="true">Qualité</button><button type="button" data-tab="tags" role="tab" aria-selected="false">Tags</button><button type="button" data-tab="maintenance" role="tab" aria-selected="false">Maintenance</button><button type="button" data-tab="history" role="tab" aria-selected="false">Sauvegardes</button><button type="button" data-tab="settings" role="tab" aria-selected="false">Paramètres</button></nav>
+<div id="tcActivity" class="tc-toolbar">
+ <div id="tcStatus" role="status" aria-live="polite">Chargement…</div>
+ <button id="tcCancel" type="button" class="tc-compact" hidden disabled>Annuler le traitement</button>
+</div>
+<div id="tcLastResult" hidden></div>
+<section data-panel="quality">
+ <div class="tc-panel">
+  <div class="tc-toolbar"><h3 class="tc-grow">Qualité des bibliothèques</h3><button id="lqScan" type="button" class="raised button-submit emby-button" data-lock>Analyser</button><button id="lqExport" type="button" class="raised emby-button" data-lock disabled>Exporter CSV</button></div>
+  <p class="tc-muted">Analyse manuelle, en lecture seule. Score moyen par média : 100 % sans défaut pénalisant, 90 % avec des avertissements uniquement, 0 % avec au moins une anomalie active. Les éléments à vérifier et les défauts ignorés ne pénalisent pas le score.</p>
+  <div id="lqSummary"></div>
+ </div>
+ <div id="lqResults" class="tc-panel" hidden>
+  <h3>Rapport</h3>
+  <div class="tc-toolbar"><select id="lqFilterLibrary" aria-label="Bibliothèque"></select><select id="lqFilterType" aria-label="Type de média"></select><select id="lqSeverity" aria-label="Gravité"><option value="all">Toutes les gravités</option><option value="anomaly">Anomalies</option><option value="warning">Avertissements</option><option value="review">À vérifier</option></select><select id="lqFilterIssue" aria-label="Type d’anomalie"></select><select id="lqFilterIgnored" aria-label="Anomalies ignorées"><option value="active">Actives</option><option value="ignored">Ignorées</option><option value="all">Toutes</option></select></div>
+  <div class="tc-toolbar"><label for="lqFrom">Ajout depuis</label><input id="lqFrom" type="date"><label for="lqTo">Jusqu'au</label><input id="lqTo" type="date"><input id="lqSearch" type="search" placeholder="Rechercher un média"></div>
+  <div class="tc-toolbar"><button id="lqSelectPage" class="tc-compact" type="button" data-lock>Sélectionner les anomalies affichées</button><button id="lqClearSelection" class="tc-compact" type="button" data-lock>Vider la sélection</button><button id="lqIgnoreSelected" class="tc-compact" type="button" data-lock>Ignorer la sélection</button><button id="lqRestoreSelected" class="tc-compact" type="button" data-lock>Réactiver la sélection</button><span id="lqSelectedCount" class="tc-muted"></span></div><div id="lqList"></div><div id="lqPages" class="tc-toolbar"></div>
+ </div>
+</section><section data-panel="tags" hidden><div id="tcStats" class="tc-stats"></div>
+ <div id="tcAccess" class="tc-warning" hidden></div>
+ <div class="tc-panel">
+  <div class="tc-toolbar"><h3 class="tc-grow">Inventaire des tags</h3><button id="tcRefresh" type="button" class="raised emby-button" data-lock>Actualiser l'inventaire</button></div>
+  <div class="tc-toolbar">
+   <input id="tcSearch" type="search" placeholder="Rechercher un tag" aria-label="Rechercher un tag">
+   <select id="tcFilter" aria-label="Statut du tag"><option value="all">Tous les tags</option><option value="selected">Autorisés</option><option value="rejected">Non autorisés</option><option value="alias">Fusionnés</option></select>
+   <select id="tcTagType" aria-label="Type de média"><option value="all">Tous les types</option><option value="Movie">Films</option><option value="Series">Séries</option><option value="Episode">Épisodes</option><option value="BoxSet">Collections</option></select>
+   <select id="tcSort" aria-label="Trier les tags"><option value="alpha">A → Z</option><option value="count">Plus utilisés</option><option value="countAsc">Moins utilisés</option></select>
+  </div>
+  <div class="tc-toolbar"><button id="tcSelectAll" type="button" class="tc-compact" data-lock>Cocher les résultats</button><button id="tcClearAll" type="button" class="tc-compact" data-lock>Décocher les résultats</button></div>
+  <div id="tcTagMedia" class="tc-panel" hidden></div><div id="tcTagList"></div><div id="tcTagPages" class="tc-toolbar"></div>
+ </div>
+<details class="tc-panel" id="tcAllowedDetails"><summary>Liste blanche détaillée</summary> <div class="tc-panel">
+  <div class="tc-toolbar"><h3 id="tcAllowedTitle" class="tc-grow">Liste blanche</h3><input id="tcAllowedSearch" type="search" placeholder="Rechercher dans les tags autorisés" aria-label="Rechercher dans les tags autorisés"></div>
+  <div id="tcAllowedList" class="tc-tags tc-allowed"></div>
+  <p class="tc-muted">Seuls ces tags et les cibles de fusion sont conservés dans le périmètre choisi. Inventaire des films, séries, épisodes et collections. Le compteur indique les médias qui portent déjà le tag.</p>
+ </div>
+</details><details class="tc-panel" id="tcAliasDetails"><summary>Règles de fusion</summary>
+ <div class="tc-panel">
+  <h3>Nouvelle règle de fusion</h3>
+  <p>Un alias est remplacé par le tag cible autorisé. Aucun rapprochement approximatif n'est effectué.</p>
+  <div class="tc-form">
+   <label>Tag source<input id="tcAliasSource" type="text" list="tcSourceOptions" maxlength="1024" placeholder="Sci-Fi" data-lock></label>
+   <label>Tag cible<input id="tcAliasTarget" type="text" list="tcTargetOptions" maxlength="1024" placeholder="Science-fiction" data-lock></label>
+   <button id="tcAliasAdd" type="button" class="raised button-submit emby-button" data-lock>Ajouter la fusion</button>
+  </div>
+  <datalist id="tcSourceOptions"></datalist><datalist id="tcTargetOptions"></datalist>
+  <p class="tc-muted">Une nouvelle cible peut être créée avec la fusion. L'ancien tag sera retiré de la liste blanche s'il en fait partie, après confirmation.</p>
+ </div>
+ <div class="tc-panel"><div class="tc-toolbar"><h3 id="tcAliasTitle" class="tc-grow">Règles enregistrées</h3><input id="tcAliasSearch" type="search" placeholder="Rechercher une règle" aria-label="Rechercher une fusion"></div><div id="tcAliasList"></div></div>
+</details><details class="tc-panel"><summary>Répartition de l’inventaire</summary><article class="tc-panel"><h3>Répartition des médias</h3><div id="tcDistribution"></div></article><button id="tcDashInventory" type="button" class="tc-compact" data-lock>Actualiser les compteurs</button></details></section><section data-panel="maintenance" hidden>
+ <div class="tc-panel">
+  <h3 id="tcRuleHeading">Règles à exécuter</h3>
+  <div id="tcBatchRules" class="tc-checklist" role="group" aria-labelledby="tcRuleHeading"></div>
+  <div id="tcPreviewScope"></div>
+  <p id="tcRuleDescription" class="tc-muted"></p>
+  <div class="tc-toolbar"><button id="tcPreview" type="button" class="raised button-submit emby-button" data-lock>Simuler</button><button id="tcExecute" type="button" class="raised button-submit emby-button" data-lock>Exécuter</button><button id="tcApply" type="button" class="raised emby-button" data-lock disabled>Appliquer la règle</button></div>
+ </div>
+ <div id="tcPreviewResult"></div>
+ <div id="tcPreviewFilters" class="tc-toolbar" hidden>
+  <input id="tcItemSearch" type="search" placeholder="Rechercher un média ou un tag" aria-label="Rechercher un média ou un tag">
+  <select id="tcItemType" aria-label="Type de média"><option value="all">Tous les types</option><option value="Movie">Films</option><option value="Series">Séries</option><option value="Episode">Épisodes</option><option value="BoxSet">Collections</option></select>
+ </div>
+ <div id="tcPreviewList"></div><div id="tcPreviewPages" class="tc-toolbar"></div>
+<details class="tc-panel" id="tcSchedules"><summary>Planification et actions individuelles</summary>
+ <div class="tc-toolbar"><button id="tcBatchShortcut" type="button" class="raised button-submit emby-button" data-lock>Choisir les règles à simuler</button></div>
+ <div id="tcRules" class="tc-grid"></div>
+ <p class="tc-muted">Les tâches sont indépendantes. Les horaires se règlent dans Administration &gt; Tâches planifiées. Les simulations n'écrivent aucune donnée. Enregistre les modifications avant d'activer une tâche.</p>
+</details><details class="tc-panel" id="tcLockDetails"><summary>Verrouillages avancés</summary>
+ <div class="tc-panel">
+  <h3>Politique de verrouillage</h3>
+  <div class="tc-toolbar"><label for="tcLockType">Type de média</label><select id="tcLockType" data-lock><option value="*">Tous les types (règle générale)</option></select></div>
+  <p class="tc-muted">La règle générale s'applique à tous les médias. Chaque type peut la remplacer champ par champ. Un verrouillage complet reste inchangé.</p>
+  <div id="tcLockFields"></div>
+  <div class="tc-toolbar"><button id="tcLockReset" type="button" class="tc-compact" data-lock>Réinitialiser ce type</button><button id="tcLockSim" type="button" class="raised emby-button" data-lock>Simuler les verrouillages</button></div>
+ </div>
+</details><details class="tc-panel"><summary>Dernière opération et échéances</summary><article class="tc-panel"><h3>Dernière opération</h3><div id="tcLastRun"></div></article><article class="tc-panel"><h3>Tâches planifiées</h3><div id="tcScheduleSummary"></div></article><button id="tcDashRefresh" class="tc-compact" type="button" data-lock>Actualiser</button><button id="tcDashPreview" class="tc-compact" type="button" data-lock>Revenir aux règles</button></details></section><section data-panel="history" hidden><article class="tc-panel"><h3>Sauvegardes et bilan</h3><div id="tcBackupSummary"></div></article>
+ <div class="tc-panel">
+  <h3>Sauvegardes</h3><p>Une restauration ne remplace jamais des valeurs qui ont changé depuis l’opération. Pour annuler un lot, restaure ses sauvegardes de la plus récente à la plus ancienne.</p>
+  <div class="tc-toolbar">
+   <button id="tcHistoryRefresh" type="button" class="raised emby-button" data-lock>Actualiser</button>
+   <button id="tcImportBackup" type="button" class="raised emby-button" data-lock>Importer une sauvegarde</button>
+   <button id="tcPrune" type="button" class="raised emby-button" data-lock>Appliquer la rétention</button>
+   <input id="tcBackupFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p id="tcRetentionInfo" class="tc-muted"></p>
+  <div id="tcHistoryList"></div><div id="tcHistoryPages" class="tc-toolbar"></div>
+ </div>
+</section><section data-panel="settings" hidden><details class="tc-panel" id="tcQualitySettings"><summary>Règles de contrôle qualité</summary> <div class="tc-panel">
+  <h3>Règles de contrôle</h3>
+  <p class="tc-muted">Par défaut, tous les types et toutes les bibliothèques sont sélectionnés. Les contrôles sont adaptés à chaque type. Choisis un type ou une bibliothèque uniquement pour le personnaliser.</p>
+  <div class="tc-toolbar"><label for="lqType">Type de média (facultatif)</label><select id="lqType" data-lock></select><label for="lqLibrary">Bibliothèque</label><select id="lqLibrary" data-lock></select></div>
+  <p id="lqInherited" class="tc-muted"></p>
+  <div id="lqChecks" class="tc-tags"></div>
+  <div class="tc-toolbar"><button id="lqSave" type="button" class="raised emby-button" data-lock>Enregistrer les règles</button><button id="lqReset" type="button" class="tc-compact" data-lock>Rétablir les règles par défaut / héritées</button></div>
+ </div>
+</details><details class="tc-panel" id="tcScopeDetails"><summary>Périmètre du nettoyage des tags</summary>
+ <div class="tc-panel"><h3>Types de médias (nettoyage des tags)</h3><div id="tcTypes" class="tc-checklist"></div></div>
+ <div class="tc-panel">
+  <h3>Bibliothèques</h3>
+  <label><input id="tcAllLibraries" type="checkbox" data-lock> Toutes les bibliothèques</label>
+  <div id="tcLibraries" class="tc-checklist"></div>
+  <p class="tc-muted">Ce périmètre concerne exclusivement la suppression/fusion des tags. Les autres règles parcourent toutes les bibliothèques. Une collection sans rattachement à une bibliothèque sélectionnée n'est pas modifiée en mode ciblé.</p>
+ </div>
+ <div id="tcScopeSummary" class="tc-panel"></div>
+</details>
+ <div class="tc-panel">
+  <h3>Conservation des sauvegardes</h3>
+  <label>Durée en jours : <input id="tcRetention" type="number" min="0" max="3650" step="1" value="0" data-lock></label>
+  <p class="tc-muted">0 = aucune suppression automatique. Les sauvegardes de nettoyages anciens terminés sont purgées, sauf la plus récente. Les sauvegardes importées ou interrompues restent conservées.</p>
+ </div>
+ <div class="tc-panel">
+  <h3>Configuration</h3>
+  <div class="tc-toolbar">
+   <button id="tcExportConfig" type="button" class="raised emby-button" data-lock>Exporter la configuration</button>
+   <button id="tcImportConfig" type="button" class="raised emby-button" data-lock>Importer une configuration</button>
+   <input id="tcConfigFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="tc-muted">Liste blanche, fusions, périmètre, verrouillages, rétention et planification. L'import désactive la planification jusqu'à ta confirmation.</p>
+ </div>
+<div class="tc-panel"><h3>Exceptions de qualité</h3><button id="lqPrune" type="button" class="tc-compact" data-lock>Nettoyer les références aux médias supprimés</button><p class="tc-muted">Supprime seulement les exceptions associées à des médias absents de Jellyfin.</p></div></section><div class="tc-footer">
+ <span id="tcDirty" class="tc-muted">Chargement de la configuration…</span>
+ <div class="tc-toolbar" style="margin:0">
+  <button id="tcReload" type="button" class="raised emby-button" data-lock>Recharger</button>
+  <button id="tcSave" type="button" class="raised button-submit emby-button" data-lock>Enregistrer</button>
+ </div>
+</div>
+</div></div>
+<script>
+(function(){
+"use strict";
+const page=document.querySelector("#libraryQuality100Page");
+if(!page||page.dataset.initialized)return;
+page.dataset.initialized="1";
+const $=id=>page.querySelector("#"+id);
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+const types={Movie:"Films",Series:"Séries",Episode:"Épisodes",BoxSet:"Collections"};
+const mediaTypes={...types,Season:"Saisons",Audio:"Pistes audio",AudioBook:"Livres audio",Book:"Livres",MusicAlbum:"Albums musicaux",MusicArtist:"Artistes musicaux",MusicVideo:"Clips",Photo:"Photos",PhotoAlbum:"Albums photo",Playlist:"Listes de lecture",Recording:"Enregistrements",Trailer:"Bandes-annonces",Video:"Vidéos"};
+const rules={
+ cleanup:{name:"Nettoyage des tags",description:"Retire les tags hors liste blanche et applique les fusions selon le périmètre enregistré.",schedule:"scheduledEnabled"},
+ lockTags:{name:"Gestion des verrouillages",description:"Applique la politique par champ et type de média. Ne change pas le verrouillage complet.",schedule:"lockTags"},
+ studios:{name:"Studios des séries",description:"Retire les studios des saisons et épisodes. Si la série n'en a aucun, les studios des enfants sont d'abord transférés à la série. Films inchangés.",schedule:"studios"},
+ propagate:{name:"Tags des collections",description:"Ajoute les tags autorisés aux médias des collections, y compris les collections imbriquées. Les saisons et épisodes sont exclus. Aucun tag n'est retiré.",schedule:"propagate"}
+};
+const batchOrder=["cleanup","studios","propagate","lockTags"];
+const fieldLabels={Name:"Titre",OriginalTitle:"Titre original",SortName:"Titre de tri",Overview:"Synopsis",Genres:"Genres",Studios:"Studios",Tags:"Tags",Cast:"Distribution",People:"Personnes",ProductionLocations:"Lieux de production",OfficialRating:"Classification",CommunityRating:"Note communautaire",CriticRating:"Note critique",ProductionYear:"Année",PremiereDate:"Date de sortie",EndDate:"Date de fin",Runtime:"Durée",RunTimeTicks:"Durée",ProviderIds:"Identifiants externes",Images:"Images",Status:"Statut",Trailers:"Bandes-annonces",Revenue:"Recettes",Budget:"Budget",Album:"Album",AlbumArtists:"Artistes de l’album",Artists:"Artistes"};
+const baseIssueLabels={missingTitle:"Titre manquant",missingOverview:"Synopsis manquant",missingDate:"Date de sortie manquante",missingGenres:"Genres manquants",missingStudios:"Studios manquants",missingProvider:"Identifiant TMDB, IMDb ou TVDB absent",childStudios:"Studios sur une saison ou un épisode",orphanSeries:"Série introuvable",duplicateTags:"Tags en double",duplicateGenres:"Genres en double",duplicateStudios:"Studios en double",disallowedTags:"Tags hors liste blanche",noncanonicalTags:"Tags à normaliser / fusionner",lockPolicy:"Verrouillage non conforme"};
+const singular={Movie:"Film",Series:"Série",Episode:"Épisode",BoxSet:"Collection"};
+const fmt=n=>Number(n||0).toLocaleString("fr-FR");
+const fold=s=>String(s??"").trim().toUpperCase();
+const copy=x=>JSON.parse(JSON.stringify(x));
+const size=n=>n>=1048576?(n/1048576).toFixed(1)+" Mo":Math.ceil(n/1024)+" Ko";
+const date=s=>s?new Date(s).toLocaleString("fr-FR"):"—";
+const defaultSettings=()=>({allowedTags:[],scheduledEnabled:false,aliases:[],scope:{allLibraries:true,libraryIds:[],itemTypes:Object.keys(types)},retentionDays:0,schedules:{lockTags:false,studios:false,propagate:false},lockPolicies:[{itemType:"*",field:"Tags",action:"lock"}]});
+function normalized(s){return {...defaultSettings(),...s,allowedTags:s?.allowedTags??[],aliases:s?.aliases??[],scope:{...defaultSettings().scope,...s?.scope},schedules:{lockTags:!!s?.schedules?.lockTags,studios:!!s?.schedules?.studios,propagate:!!s?.schedules?.propagate},lockPolicies:s?.lockPolicies??defaultSettings().lockPolicies}}
+let saved=defaultSettings(),draft=defaultSettings(),inventory={totalItems:0,tags:[],accessRuleTags:[],typeCounts:{}},libraries=[],dashboard=null,history=[],preview=null,job=null;
+let selectedRules=["cleanup"],lockSchema={types:[],fields:[]};
+let loaded=false,dirty=false,busy=false,cancelPending=false,activeTab="quality",tagPage=0,itemPage=0,historyPage=0;
+const pageSize=60;
+const selectedRule=()=>selectedRules.length>1?"batch":selectedRules[0]??null;
+function anySchedule(s){return s.scheduledEnabled||!!(s.schedules?.lockTags||s.schedules?.studios||s.schedules?.propagate);}
+function scheduled(s,rule){return rule==="cleanup"?s.scheduledEnabled:!!s.schedules[rule];}
+function needsAllowed(rule){return rule==="cleanup"||rule==="propagate";}
+function message(t){$("tcStatus").textContent=t;}
+function button(text,fn){const b=el("button",text,"tc-compact");b.type="button";b.dataset.lock="1";b.onclick=fn;return b;}
+function updateButtons(){
+ const locked=busy||job?.status==="running";
+ page.querySelectorAll("[data-lock]").forEach(b=>b.disabled=locked||!loaded||b.dataset.disabled==="1");
+ $("tcReload").disabled=locked;
+ $("tcSave").disabled=locked||!loaded||!dirty;
+ $("tcApply").disabled=locked||dirty||!preview||!preview.changedItems||preview.accessRuleConflicts.length>0;
+ $("tcPreview").disabled=locked||!loaded||dirty||!selectedRules.length;
+ $("tcExecute").disabled=locked||!loaded||dirty||!selectedRules.length;
+ $("tcApply").hidden=!preview;
+ $("lqExport").disabled=locked||!lqReport;
+ $("lqScan").disabled=locked||!loaded||dirty||lqChanges.size>0;
+ $("lqSave").disabled=locked||!loaded||!lqSchema||lqChanges.size===0;
+ $("lqReset").disabled=locked||!loaded||!lqSchema;
+ $("lqSelectedCount").textContent=lqSelection.size+" sélectionnée(s)";
+ $("lqIgnoreSelected").disabled=locked||![...lqSelection.values()].some(i=>!i.ignored);
+ $("lqRestoreSelected").disabled=locked||![...lqSelection.values()].some(i=>i.ignored);
+ $("lqClearSelection").disabled=locked||!lqSelection.size;
+ $("tcDashPreview").disabled=locked||!loaded||dirty;
+ $("tcCancel").hidden=job?.status!=="running";
+ $("tcCancel").disabled=cancelPending||job?.status!=="running";
+ $("tcPrune").disabled=locked||dirty||!saved.retentionDays;
+ $("tcDirty").textContent=loaded?(dirty?"Modifications non enregistrées":"Configuration enregistrée"):"Chargement de la configuration…";
+}
+async function request(path,method="GET",body){
+ const a=window.ApiClient;
+ if(!a?.accessToken?.()||typeof a.ajax!=="function")throw Error("Session Jellyfin indisponible. Reconnecte-toi au serveur.");
+ const opts={url:a.getUrl("MetadataManager/admin/v040/"+path),type:method,dataType:"json"};
+ if(body!==undefined){opts.data=JSON.stringify(body);opts.contentType="application/json";}
+ try{return await a.ajax(opts);}
+ catch(error){
+  const response=error?.response??error,status=Number(response?.status??error?.status??0);
+  if(status===401)throw Error("HTTP 401 : session Jellyfin expirée ou non reconnue. Déconnecte-toi puis reconnecte-toi.");
+  if(status===403)throw Error("HTTP 403 : compte administrateur Jellyfin requis.");
+  let detail=response?.responseJSON?.message;
+  if(!detail)try{const d=typeof response?.json==="function"?await response.json():JSON.parse(response?.responseText??"null");detail=d?.message??d?.detail??d?.title;}catch{}
+  throw Error(detail||(status?"Erreur HTTP "+status:(error?.message||"Impossible de contacter Jellyfin.")));
+ }
+}
+async function run(fn){
+ if(busy)return;
+ busy=true;updateButtons();
+ try{await fn();}catch(e){message(e.message||"Erreur inconnue.");}
+ finally{busy=false;updateButtons();}
+}
+function tab(name){
+ const target=name,groups={dashboard:"maintenance",preview:"maintenance",locks:"maintenance",aliases:"tags",scope:"settings"};
+ name=groups[name]||name;
+ const detail={aliases:"tcAliasDetails",locks:"tcLockDetails",scope:"tcScopeDetails"}[target];
+ if(detail)$(detail).open=true;
+ activeTab=name;
+ page.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));
+ page.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==name);
+ if((name==="quality"||name==="settings")&&!busy&&!job)run(lqLoad);
+ if(name==="history"&&!busy&&!job)run(loadHistory);
+}
+page.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function markDirty(){
+ dirty=true;preview=null;message("Modifications non enregistrées.");
+ renderPreview();renderScopeSummary();renderDashboard();updateButtons();
+}
+function stats(target,items){
+ target.replaceChildren();
+ for(const [value,label] of items){const c=el("div",undefined,"tc-stat");c.append(el("span",label,"tc-muted"),el("strong",fmt(value)));target.append(c);}
+}
+function scopeText(s){
+ const ts=s.itemTypes.map(t=>types[t]||t).join(", ")||"aucun type";
+ const ls=s.allLibraries?"Toutes les bibliothèques":s.libraryIds.map(id=>libraries.find(l=>l.id===id)?.name??"Bibliothèque introuvable").join(", ")||"aucune bibliothèque";
+ return {ts,ls};
+}
+function renderScopeSummary(){
+ const {ts,ls}=scopeText(draft.scope);
+ $("tcScopeSummary").replaceChildren(el("strong",ls),el("div",ts,"tc-muted"));
+ const rule=selectedRule(),batch=rule==="batch";
+ $("tcPreviewScope").replaceChildren();
+ if(rule)$("tcPreviewScope").append(el("strong",batch?"Exécution groupée":rule==="cleanup"?ls:"Toutes les bibliothèques"),
+  ...(selectedRules.includes("cleanup")?[el("div","Nettoyage : "+ls+" · "+ts,"tc-muted")]:[]));
+ $("tcRuleDescription").textContent=!rule?"Coche au moins une règle.":batch?"Les règles s’enchaînent dans l’ordre indiqué. Les autres règles couvrent toutes les bibliothèques. Une sauvegarde est créée par règle avec modifications.":rules[rule].description+" La simulation n'écrit aucune donnée.";
+ $("tcApply").textContent=batch?"Appliquer le lot":"Appliquer la règle";
+}
+function renderDashboard(){
+ stats($("tcStats"),[[inventory.totalItems,"Médias (inventaire des tags)"],[inventory.tags.filter(g=>g.count>0).length,"Tags distincts"],[draft.allowedTags.length,"Tags autorisés"],[draft.aliases.length,"Règles de fusion"]]);
+ const last=$("tcLastRun");last.replaceChildren();
+ if(dashboard?.lastRun){const r=dashboard.lastRun;last.append(el("strong",date(r.dateUtc)),el("p",r.mode+" · "+r.status),el("div",fmt(r.changed)+" modifié(s) · "+fmt(r.skipped)+" ignoré(s) · "+fmt(r.failed)+" erreur(s)","tc-muted"));}
+ else last.append(el("p","Aucune opération enregistrée."));
+ const sch=$("tcScheduleSummary");sch.replaceChildren();
+ for(const [key,rule] of Object.entries(rules)){
+  const sched=dashboard?.ruleSchedules?.[key]??(key==="cleanup"?dashboard?.schedule:null);
+  const row=el("div",undefined,"tc-entry");
+  row.append(el("strong",rule.name),el("div",scheduled(saved,key)?"Activée":"Désactivée","tc-muted"));
+  if(sched?.state==="Running"||sched?.state==="Cancelling")row.append(el("div",sched.state==="Running"?"En cours":"Annulation en cours","tc-muted"));
+  if(sched?.nextCalendarLocal)row.append(el("div","Prochaine échéance : "+sched.nextCalendarLocal,"tc-muted"));
+  for(const t of sched?.triggers??[])row.append(el("div",t,"tc-muted"));
+  sch.append(row);
+ }
+ const dist=$("tcDistribution");dist.replaceChildren();
+ const counts=inventory.typeCounts??{},max=Math.max(1,...Object.values(counts));
+ for(const [kind,label] of Object.entries(types)){
+  const line=el("div",undefined,"tc-barline"),track=el("div",undefined,"tc-track"),fill=el("div",undefined,"tc-fill");fill.style.width=(100*(counts[kind]||0)/max)+"%";track.append(fill);line.append(el("span",label),track,el("span",fmt(counts[kind]),"tc-count"));dist.append(line);
+ }
+ const bs=$("tcBackupSummary");bs.replaceChildren(el("strong",fmt(dashboard?.backups)+" sauvegarde(s)"),el("p",size(dashboard?.backupBytes||0)+" sur disque"),el("p",fmt(dashboard?.changed)+" médias modifiés · "+fmt(dashboard?.skipped)+" ignorés · "+fmt(dashboard?.failed)+" erreurs","tc-muted"),el("p","Totaux des opérations dont les sauvegardes sont conservées.","tc-muted"));
+ if(dashboard?.latestBackup)bs.append(el("p","Dernière sauvegarde : "+date(dashboard.latestBackup.createdUtc),"tc-muted"));
+}
+async function loadDashboard(){dashboard=await request("dashboard");renderDashboard();}
+let indexedInventory=null,exactGroups=new Map(),foldedGroups=new Map(),selectedGroups=new Map(),aliasGroups=new Map();
+function indexInventory(){
+ if(indexedInventory===inventory)return;
+ indexedInventory=inventory;exactGroups=new Map();foldedGroups=new Map();
+ for(const g of inventory.tags){
+  for(const t of [g.key,g.allowedTag,...g.variants.map(v=>v.tag.trim())])if(t!=null&&!exactGroups.has(t))exactGroups.set(t,g);
+  const k=fold(g.key);
+  if(!foldedGroups.has(k))foldedGroups.set(k,g);
+  else if(foldedGroups.get(k)!==g)foldedGroups.set(k,null);
+ }
+}
+function knownGroup(value){
+ indexInventory();
+ const t=String(value??"").trim();
+ return exactGroups.get(t)??foldedGroups.get(fold(t))??null;
+}
+function indexDraft(){
+ indexInventory();selectedGroups=new Map();aliasGroups=new Map();
+ for(const t of draft.allowedTags){const g=knownGroup(t);if(g&&!selectedGroups.has(g.key))selectedGroups.set(g.key,t);}
+ for(const r of draft.aliases){const g=knownGroup(r.source);if(g&&!aliasGroups.has(g.key))aliasGroups.set(g.key,r);}
+}
+function allowedFor(g){return selectedGroups.get(g.key);}
+function aliasFor(g){return aliasGroups.get(g.key);}
+function allowedMatch(t){return draft.allowedTags.find(x=>x===t)??(knownGroup(t)?allowedFor(knownGroup(t)):undefined);}
+function updateAllowed(g,canonical){
+ const old=allowedFor(g);
+ if(old===canonical)return;
+ if(old){
+  draft.allowedTags=draft.allowedTags.map(x=>x===old?canonical:x);
+  draft.aliases.forEach(r=>{if(r.target===old)r.target=canonical;});
+ }else draft.allowedTags.push(canonical);
+ selectedGroups.set(g.key,canonical);
+}
+function removeAllowed(value,ask=true){
+ const related=draft.aliases.filter(r=>r.target===value);
+ if(related.length&&ask&&!window.confirm("Supprimer aussi "+related.length+" règle(s) de fusion qui utilisent "+value+" ?"))return false;
+ draft.aliases=draft.aliases.filter(r=>r.target!==value);
+ draft.allowedTags=draft.allowedTags.filter(t=>t!==value);
+ return true;
+}
+function renderAllowed(){
+ const target=$("tcAllowedList"),q=fold($("tcAllowedSearch").value);
+ $("tcAllowedTitle").textContent="Tags autorisés ("+fmt(draft.allowedTags.length)+")";
+ target.replaceChildren();
+ const rows=draft.allowedTags.slice().sort((a,b)=>a.localeCompare(b,"fr")).filter(t=>fold(t).includes(q));
+ for(const t of rows){
+  const g=knownGroup(t),chip=el("span",undefined,"tc-pill kept"),rm=el("button","×","tc-remove");
+  rm.type="button";rm.dataset.lock="1";rm.setAttribute("aria-label","Retirer "+t);
+  rm.onclick=()=>{if(removeAllowed(t)){markDirty();renderTags();renderAliases();}};
+  chip.append(el("span",t),el("span",fmt(g?.count||0),"tc-muted"),rm);target.append(chip);
+ }
+ if(!rows.length)target.append(el("span",draft.allowedTags.length?"Aucun résultat.":"La liste blanche est vide. Le nettoyage est bloqué.","tc-muted"));
+ updateButtons();
+}
+function usage(g){const t=$("tcTagType").value;return t==="all"?g.count:(g.typeCounts?.[t]||0);}
+function filteredTags(){
+ const q=fold($("tcSearch").value),f=$("tcFilter").value,t=$("tcTagType").value,sort=$("tcSort").value;
+ return inventory.tags.filter(g=>(!q||fold(g.key).includes(q)||g.variants.some(v=>fold(v.tag).includes(q)))&&(t==="all"||usage(g)>0)&&
+  (f==="all"||(f==="selected"&&!!allowedFor(g))||(f==="rejected"&&!allowedFor(g)&&!aliasFor(g))||(f==="alias"&&!!aliasFor(g))))
+ .sort((a,b)=>sort==="count"?usage(b)-usage(a)||a.key.localeCompare(b.key,"fr"):sort==="countAsc"?usage(a)-usage(b)||a.key.localeCompare(b.key,"fr"):a.key.localeCompare(b.key,"fr"));
+}
+function paging(target,total,idx,set){
+ const end=Math.max(0,Math.ceil(total/pageSize)-1);target.replaceChildren();if(total<=pageSize)return;
+ const prev=button("Précédent",()=>set(idx-1)),next=button("Suivant",()=>set(idx+1));
+ if(idx<=0)prev.dataset.disabled="1";if(idx>=end)next.dataset.disabled="1";
+ target.append(prev,el("span",(idx*pageSize+1)+"–"+Math.min(total,(idx+1)*pageSize)+" sur "+fmt(total),"tc-muted"),next);
+}
+function renameTag(g,row){
+ if(row.querySelector(".tc-rename"))return;
+ const form=el("div",undefined,"tc-toolbar tc-rename"),inp=el("input");
+ inp.type="text";inp.maxLength=1024;inp.value=allowedFor(g)??g.key;inp.setAttribute("aria-label","Nouvelle orthographe de "+g.key);inp.dataset.lock="1";
+ const apply=button("Valider",()=>{
+  const v=inp.value.trim();
+  if(!v||fold(v)!==fold(g.key)||knownGroup(v)?.key!==g.key){message("La normalisation change uniquement la casse ou les espaces. Utilise Fusionner pour un autre nom.");return;}
+  if(aliasFor(g)){message("Supprime d’abord la fusion de ce tag.");return;}
+  if(!allowedFor(g)&&!window.confirm("Autoriser ce tag avec l’orthographe « "+v+" » ?"))return;
+  updateAllowed(g,v);markDirty();renderTags();renderAliases();
+ });
+ form.append(inp,apply,button("Annuler",()=>form.remove()));row.append(form);inp.focus();updateButtons();
+}
+let tagMedia=null,tagMediaPage=0;
+function renderTagMedia(){
+ const box=$("tcTagMedia");box.replaceChildren();box.hidden=!tagMedia;if(!tagMedia)return;
+ const title=el("div",undefined,"tc-toolbar");title.append(el("strong",tagMedia.tag+" · "+fmt(tagMedia.items.length)+" média(s)","tc-grow"),button("Fermer",()=>{tagMedia=null;renderTagMedia();}));box.append(title);
+ for(const m of tagMedia.items.slice(tagMediaPage*pageSize,(tagMediaPage+1)*pageSize)){const r=el("div",undefined,"tc-entry"),link=el("a",m.name||"(sans titre)","tc-compact");link.href="#/details?id="+encodeURIComponent(m.id);link.target="_blank";link.rel="noopener noreferrer";r.append(link,el("span",mediaTypes[m.type]||m.type,"tc-muted"));box.append(r);}
+ const pages=el("div",undefined,"tc-toolbar");paging(pages,tagMedia.items.length,tagMediaPage,n=>{tagMediaPage=n;renderTagMedia();});box.append(pages);updateButtons();
+}
+function renderTags(){
+ indexDraft();renderAllowed();
+ $("tcAccess").hidden=!inventory.accessRuleTags.length;
+ $("tcAccess").textContent="Tags liés aux règles d'accès : "+inventory.accessRuleTags.join(", ")+". Une modification de leur présence effective bloque le nettoyage.";
+ const rows=filteredTags();tagPage=Math.max(0,Math.min(tagPage,Math.ceil(rows.length/pageSize)-1));
+ const box=$("tcTagList");box.replaceChildren();
+ for(const g of rows.slice(tagPage*pageSize,(tagPage+1)*pageSize)){
+  const allowed=allowedFor(g),alias=aliasFor(g),row=el("div",undefined,"tc-row"),check=el("input"),content=el("div",undefined,"tc-grow"),choose=el("select");
+  check.type="checkbox";check.checked=!!allowed;check.dataset.lock="1";check.setAttribute("aria-label","Conserver "+g.key);if(alias)check.dataset.disabled="1";
+  const variants=[...new Set(g.variants.map(v=>v.tag.trim()))];if(allowed&&!variants.includes(allowed))variants.push(allowed);
+  for(const v of variants){const o=el("option",v);o.value=v;choose.append(o);}choose.value=allowed??variants[0]??g.key;
+  choose.dataset.lock="1";choose.setAttribute("aria-label","Orthographe de "+g.key);choose.hidden=!!alias||variants.length===1;
+  content.append(el("strong",allowed??g.key));if(allowed&&allowed!==g.key)content.append(el("span"," Référence choisie","tc-muted"));
+  const usageText=Object.keys(types).filter(k=>(g.typeCounts?.[k]||0)>0).map(k=>types[k]+" "+fmt(g.typeCounts[k])).join(" · ");
+  content.append(el("div",fmt(g.count)+" média(s)"+(usageText?" · "+usageText:""),"tc-muted"));
+  if(alias)content.append(el("div","Fusion → "+alias.target,"tc-muted"));
+  if(g.variants.length>1)content.append(el("div",g.variants.map(v=>v.tag+" ("+fmt(v.count)+")").join(" · "),"tc-muted"));
+  check.onchange=()=>{if(check.checked)updateAllowed(g,choose.value||g.key);else if(!removeAllowed(allowed)){check.checked=true;return;}markDirty();renderTags();renderAliases();};
+  choose.onchange=()=>{if(check.checked){updateAllowed(g,choose.value);markDirty();renderTags();renderAliases();}};
+  row.append(check,content,choose);if(!alias)row.append(button("Renommer",()=>renameTag(g,row)));if(g.count>0)row.append(button("Médias",()=>run(async()=>{await finishJob("tagMedia",await startJob("tagMedia","tag-media",{tag:g.key}));})));row.append(button(alias?"Modifier":"Fusionner",()=>{tab("aliases");$("tcAliasSource").value=alias?.source??g.key;$("tcAliasTarget").value=alias?.target??"";$("tcAliasTarget").focus();}));
+  box.append(row);
+ }
+ if(!rows.length)box.append(el("p","Aucun tag correspondant."));
+ paging($("tcTagPages"),rows.length,tagPage,n=>{tagPage=n;renderTags()});updateButtons();
+}
+function renderAliases(){
+ indexDraft();const q=fold($("tcAliasSearch").value),box=$("tcAliasList");box.replaceChildren();
+ $("tcAliasTitle").textContent="Règles de fusion ("+fmt(draft.aliases.length)+")";
+ const rows=draft.aliases.filter(r=>fold(r.source).includes(q)||fold(r.target).includes(q)).sort((a,b)=>a.source.localeCompare(b.source,"fr"));
+ for(const r of rows){
+  const row=el("div",undefined,"tc-row"),info=el("div",undefined,"tc-grow"),tags=el("div",undefined,"tc-tags");
+  tags.append(el("span",r.source,"tc-pill"),el("span","→"),el("span",r.target,"tc-pill kept"));info.append(tags,el("span",fmt(knownGroup(r.source)?.count||0)+" média(s) avec le tag source","tc-muted"));
+  row.append(info,button("Modifier",()=>{$("tcAliasSource").value=r.source;$("tcAliasTarget").value=r.target;$("tcAliasTarget").focus()}),button("Supprimer",()=>{draft.aliases=draft.aliases.filter(x=>x!==r);markDirty();renderAliases();renderTags();}));box.append(row);
+ }
+ if(!rows.length)box.append(el("p","Aucune règle de fusion correspondante."));
+ const target=$("tcTargetOptions");target.replaceChildren();for(const t of draft.allowedTags.slice(0,1000)){const o=el("option");o.value=t;target.append(o);}
+ renderSourceSuggestions();updateButtons();
+}
+function renderSourceSuggestions(){
+ const d=$("tcSourceOptions"),q=fold($("tcAliasSource").value);d.replaceChildren();
+ const choices=inventory.tags.filter(g=>!q||fold(g.key).includes(q)).slice(0,100);
+ for(const g of choices){const o=el("option");o.value=g.key;d.append(o);}
+}
+function addAlias(){
+ const sourceRaw=$("tcAliasSource").value.trim(),targetRaw=$("tcAliasTarget").value.trim();
+ if(!sourceRaw||!targetRaw)throw Error("Renseigne un tag source et un tag cible.");
+ const sg=knownGroup(sourceRaw),tg=knownGroup(targetRaw);
+ if(sourceRaw===targetRaw)throw Error("Le tag source et le tag cible sont identiques.");
+ if((sg&&tg&&sg.key===tg.key)||(fold(sourceRaw)===fold(targetRaw)&&!(sg&&tg&&sg.key!==tg.key))){
+  if(!sg)throw Error("Sélectionne un tag source existant dans l'inventaire.");
+  if(aliasFor(sg))throw Error("Ce tag est déjà un alias. Supprime sa règle de fusion avant de le renommer.");
+  if(!window.confirm("Normaliser l’orthographe de « "+sg.key+" » en « "+targetRaw+" » ? Le tag sera autorisé."))return;
+  updateAllowed(sg,targetRaw);$("tcAliasSource").value="";$("tcAliasTarget").value="";
+  markDirty();renderTags();renderAliases();return;
+ }
+ const source=sg?.key??sourceRaw;
+ const existing=draft.aliases.find(r=>r.source===source||(sg&&knownGroup(r.source)?.key===sg.key));
+ const from=allowedMatch(source),to=allowedMatch(targetRaw);
+ const target=to??targetRaw;
+ if(from&&draft.aliases.some(r=>r.target===from&&r!==existing))throw Error("Ce tag source est la cible d'autres fusions. Modifie-les d'abord.");
+ if(draft.aliases.some(r=>r!==existing&&(r.source===target||(tg&&knownGroup(r.source)?.key===tg.key))))throw Error("La cible est déjà un alias. Choisis directement son tag final.");
+ const warnings=[];if(from)warnings.push("Retirer « "+from+" » de la liste blanche");if(!to)warnings.push("Ajouter « "+target+" » à la liste blanche");if(existing)warnings.push("Remplacer sa règle existante");
+ if(warnings.length&&!window.confirm(warnings.join("\n")+"\nConfirmer la fusion ?"))return;
+ if(from)draft.allowedTags=draft.allowedTags.filter(t=>t!==from);
+ if(!to)draft.allowedTags.push(target);
+ if(existing)draft.aliases=draft.aliases.filter(r=>r!==existing);
+ draft.aliases.push({source,target});$("tcAliasSource").value="";$("tcAliasTarget").value="";
+ markDirty();renderAliases();renderTags();
+}
+function renderScope(){
+ const ty=$("tcTypes");ty.replaceChildren();
+ for(const [k,label] of Object.entries(types)){
+  const l=el("label"),c=el("input");c.type="checkbox";c.checked=draft.scope.itemTypes.includes(k);c.dataset.lock="1";
+  c.onchange=()=>{draft.scope.itemTypes=c.checked?[...draft.scope.itemTypes,k]:draft.scope.itemTypes.filter(t=>t!==k);markDirty();};l.append(c,el("span",label));ty.append(l);
+ }
+ $("tcAllLibraries").checked=draft.scope.allLibraries;
+ const box=$("tcLibraries");box.hidden=draft.scope.allLibraries;box.replaceChildren();
+ const entries=libraries.concat(draft.scope.libraryIds.filter(id=>!libraries.some(l=>l.id===id)).map(id=>({id,name:"Bibliothèque introuvable ("+id+")"})));
+ for(const library of entries){
+  const l=el("label"),c=el("input");c.type="checkbox";c.checked=draft.scope.libraryIds.includes(library.id);c.dataset.lock="1";
+  c.onchange=()=>{draft.scope.libraryIds=c.checked?[...draft.scope.libraryIds,library.id]:draft.scope.libraryIds.filter(id=>id!==library.id);markDirty();};l.append(c,el("span",library.name));box.append(l);
+ }
+ if(!entries.length)box.append(el("p","Aucune bibliothèque disponible."));
+ renderScopeSummary();updateButtons();
+}
+function renderRules(){
+ const box=$("tcRules");box.replaceChildren();
+ for(const [key,rule] of Object.entries(rules)){
+  const c=el("article",undefined,"tc-panel"),label=el("label"),check=el("input");
+  check.type="checkbox";check.dataset.lock="1";check.id=key==="cleanup"?"tcScheduled":"tcSchedule"+key;check.checked=scheduled(draft,key);
+  check.onchange=()=>{if(key==="cleanup")draft.scheduledEnabled=check.checked;else draft.schedules[key]=check.checked;markDirty();};
+  label.append(check,document.createTextNode(" Activer la tâche planifiée"));
+  c.append(el("h3",rule.name),el("p",rule.description),label);
+  const actions=el("div",undefined,"tc-toolbar"),sim=button("Simuler",()=>{selectRule(key);tab("preview");run(simulate);});
+  sim.dataset.rule=key;
+  const exec=button("Exécuter",()=>{selectRule(key);tab("maintenance");run(execute);});
+  actions.append(sim,exec);c.append(actions);box.append(c);
+ }
+ updateButtons();
+}
+function renderBatchChoices(){
+ const box=$("tcBatchRules");box.replaceChildren();
+ for(const key of batchOrder){
+  const label=el("label"),check=el("input");check.type="checkbox";check.dataset.lock="1";check.dataset.batchRule=key;check.checked=selectedRules.includes(key);
+  check.onchange=()=>setSelection(check.checked?[...selectedRules,key]:selectedRules.filter(r=>r!==key),false);
+  label.append(check,document.createTextNode(rules[key].name));box.append(label);
+ }
+ updateButtons();
+}
+function setSelection(keys,redraw=true){
+ selectedRules=batchOrder.filter(r=>keys.includes(r));preview=null;itemPage=0;$("tcItemType").value="all";
+ if(redraw)renderBatchChoices();
+ renderPreview();
+}
+function selectRule(key){setSelection([key]);}
+function renderLockFields(){
+ const type=$("tcLockType").value,box=$("tcLockFields");box.replaceChildren();
+ for(const field of lockSchema.fields){
+  const own=draft.lockPolicies.find(x=>x.itemType===type&&x.field===field),global=draft.lockPolicies.find(x=>x.itemType==="*"&&x.field===field);
+  const row=el("div",undefined,"tc-row"),label=el("label",fieldLabels[field]||field,"tc-grow"),select=el("select");
+  select.id="tcLockField"+field;label.htmlFor=select.id;select.dataset.lock="1";
+  const actions=type==="*"?[["inherit","Ne pas modifier"],["lock","Verrouiller"],["unlock","Déverrouiller"]]:[["inherit","Hériter : "+(!global||global.action==="preserve"?"ne pas modifier":global.action==="lock"?"verrouiller":"déverrouiller")],["preserve","Ne pas modifier"],["lock","Verrouiller"],["unlock","Déverrouiller"]];
+  for(const [key,text] of actions){const opt=el("option",text);opt.value=key;select.append(opt);}
+  select.value=own?.action==="preserve"&&type==="*"?"inherit":own?.action||"inherit";
+  select.onchange=()=>{draft.lockPolicies=draft.lockPolicies.filter(x=>x.itemType!==type||x.field!==field);if(select.value!=="inherit")draft.lockPolicies.push({itemType:type,field,action:select.value});markDirty();};
+  row.append(label,select);box.append(row);
+ }
+ updateButtons();
+}
+function renderLockSchema(){
+ const select=$("tcLockType"),previous=select.value;select.replaceChildren();
+ const global=el("option","Tous les types (règle générale)");global.value="*";select.append(global);
+ for(const type of lockSchema.types){const opt=el("option",mediaTypes[type]||type);opt.value=type;select.append(opt);}
+ select.value=lockSchema.types.includes(previous)?previous:"*";renderLockFields();
+}
+function renderSettings(){
+ renderRules();renderLockFields();renderBatchChoices();$("tcRetention").value=draft.retentionDays;
+ $("tcRetentionInfo").textContent=saved.retentionDays?"Conservation : "+saved.retentionDays+" jours. La dernière sauvegarde, les opérations interrompues et les lots ne sont pas purgés automatiquement.":"Conservation illimitée (aucune purge automatique).";
+ updateButtons();
+}
+function pillList(tags,other,mode,field="Tags"){
+ const b=el("div",undefined,"tc-tags");if(!tags.length)b.append(el("span",field==="TagLock"||field==="Locks"?"Aucun champ concerné verrouillé":field==="Studios"?"Aucun studio":"Aucun tag","tc-muted"));
+ for(const t of tags)b.append(el("span",field==="TagLock"?"Tags verrouillés":field==="Locks"?(t==="Tags"?"Tags verrouillés":(fieldLabels[t]||t)):t,"tc-pill "+(!other.includes(t)?mode:"")));return b;
+}
+function renderPreview(){
+ renderScopeSummary();
+ const summary=$("tcPreviewResult"),box=$("tcPreviewList");summary.replaceChildren();box.replaceChildren();$("tcPreviewPages").replaceChildren();$("tcPreviewFilters").hidden=!preview;
+ if(!preview){updateButtons();return;}
+ const rule=preview.rule??selectedRule();
+ const s=el("div",undefined,"tc-stats");const cards=rule==="batch"?[[preview.changedItems,"Médias distincts à modifier"],[preview.changeCount,"Modifications par règle"],[preview.rules.length,"Règles sélectionnées"]]:[[preview.totalItems,rule==="propagate"?"Contenus concernés":"Médias analysés"],[preview.changedItems,"À modifier"]];
+ if(rule==="cleanup")cards.push([preview.removedTags,"Tags retirés / doublons"],[preview.normalizedItems,"Médias à normaliser / fusionner"]);
+ else if(rule==="studios")cards.push([preview.changes.filter(x=>x.type==="Series").length,"Séries à compléter"],[preview.changes.filter(x=>x.type!=="Series").length,"Saisons / épisodes à nettoyer"]);
+ else if(rule==="propagate")cards.push([preview.changes.reduce((n,x)=>n+x.after.length-x.before.length,0),"Tags à ajouter"]);
+ stats(s,cards);summary.append(s);
+ if(rule==="batch"){const c=el("div",undefined,"tc-panel");for(const p of preview.plans)c.append(el("p",rules[p.rule].name+" : "+fmt(p.changedItems)+" média(s) à modifier"));summary.append(c);}
+ for(const warning of preview.warnings??[])summary.append(el("p",warning,"tc-warning"));
+ if(preview.accessRuleConflicts.length)summary.append(el("p","Opération bloquée : "+preview.accessRuleConflicts.join(", ")+" sont liés à des règles d'accès.","tc-warning"));
+ if(!preview.changedItems)summary.append(el("p","Aucune modification nécessaire.","tc-ok"));
+ const q=fold($("tcItemSearch").value),t=$("tcItemType").value;
+ const rows=preview.changes.filter(c=>(t==="all"||t===c.type)&&(!q||[c.name,...c.before,...c.after].some(x=>fold(x).includes(q))));
+ itemPage=Math.max(0,Math.min(itemPage,Math.ceil(rows.length/pageSize)-1));
+ for(const c of rows.slice(itemPage*pageSize,(itemPage+1)*pageSize)){
+  const row=el("div",undefined,"tc-entry"),cols=el("div",undefined,"tc-columns"),before=el("div"),after=el("div");
+  row.append(el("strong",c.name),el("div",(singular[c.type]||mediaTypes[c.type]||c.type)+(c.planRule?" · "+rules[c.planRule].name:"")+(c.locked?" · Verrouillé":""),"tc-muted"));
+  before.append(el("div",c.field==="Locks"?"Avant · champs verrouillés":"Avant","tc-muted"),pillList(c.before,c.after,"removed",c.field));after.append(el("div",c.field==="Locks"?"Après · champs verrouillés":"Après","tc-muted"),pillList(c.after,c.before,"kept",c.field));cols.append(before,after);row.append(cols);box.append(row);
+ }
+ paging($("tcPreviewPages"),rows.length,itemPage,n=>{itemPage=n;renderPreview()});updateButtons();
+}
+function csvCell(value){let text=String(value??"");if(/^[\s]*[=+@-]/.test(text)||/^[\t\r\n]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
+const lqCheckNames={title:"Titre",overview:"Synopsis",date:"Date de sortie",genres:"Genres",studios:"Studios",primary:"Affiche principale",logo:"Logo",backdrop:"Arrière-plan",thumb:"Miniature",provider:"Au moins un identifiant externe",language:"Synopsis en français",contradictions:"Métadonnées contradictoires",duplicates:"Doublons possibles (médias, tags, genres et studios)",maintenanceTags:"Tags conformes aux règles de maintenance",maintenanceLocks:"Verrouillages conformes",seriesHierarchy:"Cohérence des saisons et épisodes"};
+const lqIssueNames={...baseIssueLabels,missingDate:"Date de sortie manquante",missingPrimary:"Affiche principale manquante",missingLogo:"Logo manquant",missingBackdrop:"Arrière-plan manquant",missingThumb:"Miniature manquante",missingProvider:"Aucun identifiant TMDB, IMDb, TVDB, AniList ou AniDB",nonFrench:"Synopsis probablement non français",languageSuspect:"Langue du synopsis incertaine",dateConflict:"Année et date de sortie contradictoires",duplicateProvider:"Identifiant externe partagé (doublon possible)",duplicateTitle:"Titre et année identiques dans la bibliothèque (doublon possible)"};
+let lqSchema=null,lqProfiles=[],lqReport=null,lqPage=0,lqChanges=new Map(),lqSelection=new Map(),lqDisplayedType="*",lqDisplayedLibrary="*";
+function lqOptions(target,entries,selected){target.replaceChildren();for(const [v,t] of entries){const opt=el("option",t);opt.value=v;target.append(opt);}if(entries.some(e=>e[0]===selected))target.value=selected;}
+function lqCurrentChecks(t,l){
+ const explicit=lqProfiles.find(p=>p.itemType===t&&p.libraryId===l);
+ const base=lqProfiles.find(p=>p.itemType===t&&p.libraryId==="*")||lqSchema.defaults.find(p=>p.itemType===t);
+ return (explicit||base)?.checks||[];
+}
+function lqSelectedTypes(){const t=$("lqType").value;return t==="*"?lqSchema.types:[t];}
+function lqRenderProfile(){
+ if(!lqSchema)return;
+ lqChanges.clear();
+ const t=$("lqType").value,l=$("lqLibrary").value,ts=lqSelectedTypes();
+ lqDisplayedType=t;lqDisplayedLibrary=l;
+ $("lqInherited").textContent=t==="*"?"Une case partiellement cochée signifie que le contrôle est actif pour certains types seulement. Modifier une case applique ce changement aux types du périmètre sélectionné ; les autres règles restent intactes. Les profils de bibliothèque explicites restent prioritaires.":
+ lqProfiles.some(p=>p.itemType===t&&p.libraryId===l)?"Profil personnalisé enregistré.":l==="*"?"Profil par défaut du type.":"Règles héritées de ce type de média.";
+ const box=$("lqChecks");box.replaceChildren();
+ for(const k of lqSchema.checks){
+  const n=ts.filter(type=>lqCurrentChecks(type,l).includes(k)).length,lab=el("label",undefined,"tc-pill"),cb=el("input");
+  cb.type="checkbox";cb.value=k;cb.checked=n===ts.length;cb.indeterminate=n>0&&n<ts.length;cb.dataset.lock="1";
+  cb.onchange=()=>{lqChanges.set(k,cb.checked);message("Règles modifiées : enregistre-les avant de lancer une analyse.");updateButtons();};
+  lab.append(cb,document.createTextNode(" "+(lqCheckNames[k]||k)));
+  if(t==="*"&&n>0&&n<ts.length)lab.append(el("small",n+"/"+ts.length+" types","tc-muted"));
+  box.append(lab);
+ }
+ updateButtons();
+}
+async function lqLoad(){
+ if(!lqSchema){
+  lqSchema=await request("quality/schema");lqProfiles=await request("quality/profiles");
+  lqOptions($("lqType"),[["*","Tous les types"],...lqSchema.types.map(t=>[t,mediaTypes[t]||t])],"*");
+  lqOptions($("lqLibrary"),[["*","Toutes les bibliothèques"],...libraries.map(l=>[l.id,l.name])]);lqRenderProfile();
+ }
+ const r=await request("quality/latest");lqSetReport(r.report);
+}
+async function lqSaveProfile(reset){
+ const l=$("lqLibrary").value,ts=lqSelectedTypes();
+ if(reset&&!window.confirm("Rétablir les règles pour la sélection actuelle ?"))return;
+ let profiles=lqProfiles.slice();
+ for(const t of ts){
+  if(reset){profiles=profiles.filter(p=>!(p.itemType===t&&p.libraryId===l));continue;}
+  const old=lqCurrentChecks(t,l),next=new Set(old);
+  for(const [k,on] of lqChanges){if(on)next.add(k);else next.delete(k);}
+  if(old.length===next.size&&old.every(k=>next.has(k)))continue;
+  profiles=profiles.filter(p=>!(p.itemType===t&&p.libraryId===l));
+  profiles.push({itemType:t,libraryId:l,checks:[...next]});
+ }
+ lqProfiles=await request("quality/profiles","POST",profiles);lqRenderProfile();message("Règles enregistrées. Relance l’analyse pour actualiser le rapport.");
+}
+function lqSetReport(r){
+ lqReport=r;lqPage=0;lqSelection.clear();
+ const knownLibraries=new Map(libraries.map(l=>[l.id,l.name]));
+ if(r)for(const f of r.findings)for(const l of f.libraries)if(!knownLibraries.has(l.id))knownLibraries.set(l.id,l.name);
+ const libEntries=[["all","Toutes les bibliothèques"],...knownLibraries];
+ lqOptions($("lqFilterLibrary"),libEntries,$("lqFilterLibrary").value);
+ lqOptions($("lqFilterType"),[["all","Tous les types"],...Object.entries(mediaTypes)],$("lqFilterType").value);
+ const issues=r?Array.from(new Set(r.findings.flatMap(x=>x.issues.map(i=>i.code)))).sort():[];
+ lqOptions($("lqFilterIssue"),[["all","Toutes les anomalies"],...issues.map(i=>[i,lqIssueNames[i]||i])],$("lqFilterIssue").value);
+ lqRestoreFilters();lqRenderReport();
+}
+const lqFilterIds=["lqFilterLibrary","lqFilterType","lqSeverity","lqFilterIssue","lqFilterIgnored","lqFrom","lqTo","lqSearch"];
+function lqFilterKey(){return "library-quality-052-filters:"+window.ApiClient.getUrl("");}
+function lqRestoreFilters(){try{const f=JSON.parse(localStorage.getItem(lqFilterKey())||"{}");for(const id of lqFilterIds){const node=$(id);if(f[id]!==undefined&&(node.tagName!=="SELECT"||Array.from(node.options).some(o=>o.value===f[id])))node.value=f[id];}}catch{}}
+function lqSaveFilters(){try{localStorage.setItem(lqFilterKey(),JSON.stringify(Object.fromEntries(lqFilterIds.map(id=>[id,$(id).value]))));}catch{}}
+function lqRows(){
+ if(!lqReport)return [];
+ const lib=$("lqFilterLibrary").value,type=$("lqFilterType").value, issue=$("lqFilterIssue").value,severity=$("lqSeverity").value,status=$("lqFilterIgnored").value,from=$("lqFrom").value,to=$("lqTo").value,q=fold($("lqSearch").value);
+ return lqReport.findings.filter(r=>{const added=r.dateCreated?.slice(0,10)||"";return(type==="all"||r.type===type)&&(lib==="all"||r.libraries.some(l=>l.id===lib))&&(!from||added>=from)&&(!to||added<=to)&&(!q||fold(r.name).includes(q));}).map(r=>({...r,issues:r.issues.filter(i=>(issue==="all"||i.code===issue)&&(severity==="all"||lqSeverityOf(i,r.type)===severity)&&(status==="all"||(status==="ignored")===i.ignored))})).filter(r=>r.issues.length);
+}
+function lqSeverityOf(i,type){return i.severity??(i.code==="missingOverview"&&["Episode","Season"].includes(type)?"warning":["missingTitle","missingOverview","missingDate","missingPrimary","missingProvider"].includes(i.code)?"anomaly":["nonFrench","languageSuspect","dateConflict","duplicateProvider","duplicateTitle"].includes(i.code)?"review":"warning");}
+const severityLabels={anomaly:"Anomalie",warning:"Avertissement",review:"À vérifier"};
+function lqKey(r,i){return r.id+"|"+i.code;}
+function lqToggle(r,i,on){const k=lqKey(r,i);if(on)lqSelection.set(k,{itemId:r.id,issue:i.code,ignored:i.ignored});else lqSelection.delete(k);}
+function lqRow(r){
+ const row=el("div",undefined,"tc-entry"),tags=el("div",undefined,"tc-tags");
+ const link=el("a",r.name||"(sans titre)","tc-compact");link.href="#/details?id="+encodeURIComponent(r.id);link.target="_blank";link.rel="noopener noreferrer";link.title="Ouvrir la fiche dans un nouvel onglet";
+ row.append(link,el("div",(mediaTypes[r.type]||r.type)+" · "+(r.libraries.map(l=>l.name).join(", ")||"Sans bibliothèque identifiée")+" · "+date(r.dateCreated),"tc-muted"));
+ for(const i of r.issues){const box=el("div",undefined,"tc-pill");const cb=el("input");cb.type="checkbox";cb.dataset.lock="1";cb.checked=lqSelection.has(lqKey(r,i));cb.setAttribute("aria-label","Sélectionner "+(lqIssueNames[i.code]||i.code));cb.onchange=()=>{lqToggle(r,i,cb.checked);updateButtons();};box.append(cb,el("span",severityLabels[lqSeverityOf(i,r.type)],"tc-severity "+lqSeverityOf(i,r.type)),el("span",(lqIssueNames[i.code]||i.code)+(i.ignored?" (ignorée)":"")));const b=button(i.ignored?"Réactiver":"Ignorer",()=>run(async()=>{const result=await request("quality/ignore","POST",{itemId:r.id,issue:i.code,ignored:!i.ignored});lqSetReport(result);message(i.ignored?"Anomalie réactivée.":"Anomalie ignorée.");}));box.append(b);tags.append(box);}row.append(tags);return row;
+}
+function lqRenderReport(){
+ const box=$("lqSummary"),list=$("lqList"),pages=$("lqPages");box.replaceChildren();list.replaceChildren();pages.replaceChildren();
+ $("lqResults").hidden=!lqReport;
+ if(!lqReport){box.append(el("p","Aucune analyse réalisée.","tc-muted"));updateButtons();return;}
+ const r=lqReport,st=el("div",undefined,"tc-stats");
+ const counts=r.severityCounts??Object.fromEntries(["anomaly","warning","review"].map(k=>[k,r.findings.reduce((n,x)=>n+x.issues.filter(i=>!i.ignored&&lqSeverityOf(i,x.type)===k).length,0)]));
+ stats(st,[[r.totalItems,"Médias analysés"],[counts.anomaly??0,"Anomalies"],[counts.warning??0,"Avertissements"],[counts.review??0,"À vérifier"],[r.ignoredIssues,"Anomalies ignorées"]]);
+ const score=el("div",undefined,"tc-stat");score.append(el("span","Qualité globale","tc-muted"),el("strong",r.globalQuality==null?"—":r.globalQuality.toLocaleString("fr-FR")+" %"));st.prepend(score);box.append(st);
+ if(r.anomalyMedia!=null&&r.warningOnlyMedia!=null)box.append(el("p",fmt(r.anomalyMedia)+" média(s) avec anomalie · "+fmt(r.warningOnlyMedia)+" média(s) avec avertissements uniquement.","tc-muted"));
+ box.append(el("p","Dernière analyse : "+date(r.createdUtc)+". Résultats à actualiser après modification des médias ou règles.","tc-muted"));
+ const counters=el("div",undefined,"tc-tags");for(const [code,n] of Object.entries(r.counts).sort((a,b)=>b[1]-a[1]))counters.append(button((lqIssueNames[code]||code)+" · "+fmt(n),()=>{$("lqFilterIssue").value=code;$("lqFilterIgnored").value="active";lqPage=0;lqSaveFilters();lqRenderReport();}));box.append(counters);
+ const rows=lqRows();lqPage=Math.max(0,Math.min(lqPage,Math.ceil(rows.length/pageSize)-1));list.append(el("p",fmt(rows.length)+" média(s) correspondant aux filtres.","tc-muted"));for(const row of rows.slice(lqPage*pageSize,(lqPage+1)*pageSize))list.append(lqRow(row));paging(pages,rows.length,lqPage,n=>{lqPage=n;lqRenderReport();});updateButtons();
+}
+function lqExport(){
+ const rows=[["Identifiant","Titre","Type","Bibliothèques","Date d’ajout","Gravité","Anomalie","Ignorée"],...lqRows().flatMap(r=>r.issues.map(i=>[r.id,r.name,mediaTypes[r.type]||r.type,r.libraries.map(l=>l.name).join(" | "),r.dateCreated,severityLabels[lqSeverityOf(i,r.type)],lqIssueNames[i.code]||i.code,i.ignored?"Oui":"Non"]))];
+ const blob=new Blob(["\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="LibraryQuality-rapport.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("lqType").onchange=$("lqLibrary").onchange=()=>{
+ if(lqChanges.size&&!window.confirm("Abandonner les modifications non enregistrées de ces règles ?")){
+  $("lqType").value=lqDisplayedType;$("lqLibrary").value=lqDisplayedLibrary;return;
+ }
+ lqRenderProfile();
+};
+$("lqSave").onclick=()=>run(()=>lqSaveProfile(false));$("lqReset").onclick=()=>run(()=>lqSaveProfile(true));
+$("lqScan").onclick=()=>run(async()=>{if(dirty||lqChanges.size)throw Error("Enregistre d’abord la configuration et les règles.");await finishJob("quality",await startJob("quality"));});
+$("lqExport").onclick=lqExport;
+for(const id of ["lqFilterLibrary","lqFilterType","lqSeverity","lqFilterIssue","lqFilterIgnored","lqFrom","lqTo","lqSearch"])$(id).oninput=()=>{lqPage=0;lqSaveFilters();lqRenderReport();};
+
+$("lqSelectPage").onclick=()=>{for(const r of lqRows().slice(lqPage*pageSize,(lqPage+1)*pageSize))for(const i of r.issues)lqToggle(r,i,true);lqRenderReport();};
+$("lqClearSelection").onclick=()=>{lqSelection.clear();lqRenderReport();};
+async function lqBatchIgnore(ignored){
+ const rows=[...lqSelection.values()].filter(i=>i.ignored!==ignored).map(i=>({...i,ignored}));
+ if(!rows.length)return;
+ if(!window.confirm((ignored?"Ignorer ":"Réactiver ")+rows.length+" anomalie(s) sélectionnée(s) ?"))return;
+ lqSetReport(await request("quality/ignore-batch","POST",rows));message("Exceptions mises à jour.");
+}
+$("lqIgnoreSelected").onclick=()=>run(()=>lqBatchIgnore(true));
+$("lqRestoreSelected").onclick=()=>run(()=>lqBatchIgnore(false));
+$("lqPrune").onclick=()=>run(async()=>{if(!window.confirm("Supprimer les exceptions des médias qui n’existent plus ?"))return;const r=await request("quality/prune-ignores","POST");message(fmt(r.deleted)+" référence(s) nettoyée(s).");await lqLoad();});
+const jobMessages={tagMedia:"Recherche des médias concernés…",quality:"Analyse de qualité en cours…",inventory:"Analyse de la médiathèque…",preview:"Simulation en cours…",apply:"Maintenance en cours…",restore:"Restauration en cours…",batchPreview:"Simulation groupée en cours…",batchApply:"Maintenance groupée en cours…"};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function waitJob(initial){
+ job=initial;message(jobMessages[job.kind]||"Traitement en cours…");updateButtons();
+ const id=initial.id;
+ try{
+  while(job.status==="running"){
+   // Native administrative page can be closed; the server job keeps running.
+   if(!page.isConnected)return null;
+   await sleep(900);
+   const cur=await request("jobs/current");
+   if(!cur.job||cur.job.id!==id)throw Error("L'opération suivie n'est plus disponible. Consulte le tableau de bord et les sauvegardes.");
+   job=cur.job;updateButtons();
+  }
+  if(job.status!=="completed")throw Error(job.error||"Opération interrompue.");
+  return await request("jobs/"+id+"/result");
+ }finally{job=null;cancelPending=false;updateButtons();}
+}
+async function startJob(kind,path=kind,body){
+ message(jobMessages[kind]||"Traitement en cours…");
+ return waitJob(await request("jobs/"+path,"POST",body));
+}
+async function inventoryJob(){
+ const result=await startJob("inventory");
+ if(!result)return;
+ inventory=result;tagPage=0;renderTags();renderAliases();renderDashboard();message("Inventaire chargé.");
+}
+async function finishJob(kind,result){
+ if(!result)return;
+ if(kind==="tagMedia"){tagMedia=result;tagMediaPage=0;tab("tags");renderTagMedia();message("Médias concernés chargés.");}
+ else if(kind==="inventory"){inventory=result;tagPage=0;renderTags();renderAliases();renderDashboard();message("Inventaire chargé.");}
+ else if(kind==="preview"){selectedRules=[result.rule||"cleanup"];renderBatchChoices();preview=result;itemPage=0;renderPreview();message("Simulation terminée. Aucune métadonnée n’a été modifiée.");}
+ else if(kind==="batchPreview"){
+  selectedRules=batchOrder.filter(r=>result.rules.includes(r));renderBatchChoices();
+  preview={...result,rule:"batch",changes:result.plans.flatMap(p=>p.changes.map(c=>({...c,planRule:p.rule}))),warnings:result.plans.flatMap(p=>p.warnings??[])};
+  itemPage=0;tab("preview");renderPreview();message("Simulation groupée terminée. Aucune métadonnée n’a été modifiée.");
+ }
+ else if(kind==="quality"){if(!lqSchema)await lqLoad();lqSetReport(result);tab("quality");message("Analyse qualité terminée. Aucun média modifié.");}
+ else if(kind==="batchApply"){
+  preview=null;renderPreview();
+  const box=$("tcLastResult");box.hidden=false;box.className="tc-panel";box.replaceChildren(el("h3","Bilan du lot"));
+  for(const r of result.results){const line=el("div",undefined,"tc-entry");line.append(el("strong",rules[r.rule].name+" : "+r.status));if(r.result){line.append(el("div",fmt(r.result.changed)+" modifié(s) · "+fmt(r.result.skipped)+" ignoré(s) · "+fmt(r.result.failed)+" erreur(s)","tc-muted"));if(r.result.backupId)line.append(el("div","Sauvegarde : "+r.result.backupId,"tc-muted"));for(const issue of r.result.issues??[])line.append(el("div",issue,"tc-muted"));}if(r.error)line.append(el("p",r.error,"tc-warning"));box.append(line);}
+  await loadDashboard();try{await inventoryJob();}finally{message("Lot terminé : "+fmt(result.changed)+" écriture(s), "+fmt(result.skipped)+" ignorée(s), "+fmt(result.failed)+" erreur(s).");}
+ }
+ else{
+  preview=null;renderPreview();
+  const text=fmt(result.changed)+" média(s) modifié(s), "+fmt(result.skipped)+" ignoré(s), "+fmt(result.failed)+" erreur(s)."+(result.backupId?" Sauvegarde : "+result.backupId:"");
+  const box=$("tcLastResult");box.hidden=!result.issues?.length;box.className="tc-warning";box.replaceChildren();
+  if(result.issues?.length)box.append(el("p",result.issues.join(" · "),"tc-muted"));
+  await loadDashboard();if(activeTab==="history")await loadHistory();
+  try{await inventoryJob();}finally{message(text);}
+ }
+}
+async function initialize(){
+ message("Chargement de la configuration…");
+ saved=normalized(await request("settings"));draft=copy(saved);dirty=false;preview=null;loaded=true;
+ libraries=await request("libraries");lockSchema=await request("lock-schema");renderLockSchema();renderScope();renderSettings();renderPreview();renderTags();renderAliases();await loadDashboard();
+ const current=await request("jobs/current");
+ if(current.job?.status==="running"){
+  const kind=current.job.kind;
+  try{const result=await waitJob(current.job);await finishJob(kind,result);}catch(e){await loadDashboard();throw e;}
+  if((kind==="preview"||kind==="batchPreview")&&!inventory.tags.length){await inventoryJob();tab("preview");message(jobMessages[kind].replace("en cours…","terminé.")+" Aucune métadonnée n’a été modifiée.");}
+ }else await inventoryJob();
+ if(activeTab==="quality"||activeTab==="settings")await lqLoad();
+}
+async function save(){
+ if(!dirty)return;
+ if(!draft.scope.itemTypes.length||(!draft.scope.allLibraries&&!draft.scope.libraryIds.length))throw Error("Le périmètre doit contenir au moins un type et une bibliothèque.");
+ if((draft.scheduledEnabled||draft.schedules.propagate)&&!draft.allowedTags.length)throw Error("Active la planification seulement avec une liste blanche non vide.");
+ if(anySchedule(draft)&&!window.confirm("Les tâches activées pourront modifier les métadonnées automatiquement. Confirmer ?"))return;
+ saved=normalized(await request("settings","POST",draft));draft=copy(saved);dirty=false;preview=null;renderAll();await loadDashboard();message("Configuration enregistrée.");
+}
+function renderAll(){renderTags();renderAliases();renderScope();renderSettings();renderPreview();renderDashboard();}
+async function simulate(){
+ if(dirty)throw Error("Enregistre d'abord la configuration.");
+ if(!selectedRules.length)throw Error("Sélectionne au moins une règle.");
+ if(selectedRules.some(needsAllowed)&&!saved.allowedTags.length)throw Error("Sélectionne et enregistre au moins un tag autorisé.");
+ preview=null;$("tcLastResult").hidden=true;renderPreview();
+ const rule=selectedRule();
+ if(rule==="batch")await finishJob("batchPreview",await startJob("batchPreview","batch/preview",{rules:selectedRules}));
+ else await finishJob("preview",await startJob("preview",rule==="cleanup"?"preview":"preview/"+rule));
+}
+async function loadHistory(){
+ history=await request("history");renderHistory();
+}
+function renderHistory(){
+ const box=$("tcHistoryList");box.replaceChildren();historyPage=Math.max(0,Math.min(historyPage,Math.ceil(history.length/pageSize)-1));
+ for(const b of history.slice(historyPage*pageSize,(historyPage+1)*pageSize)){
+  const row=el("div",undefined,"tc-row"),content=el("div",undefined,"tc-grow");
+  content.append(el("strong",date(b.createdUtc)),el("div",b.source+" · "+fmt(b.plannedItems)+" média(s) prévus · "+b.status+" · "+size(b.sizeBytes||0),"tc-muted"));
+  if(b.changed!=null)content.append(el("div",fmt(b.changed)+" modifié(s), "+fmt(b.skipped)+" ignoré(s), "+fmt(b.failed)+" erreur(s)","tc-muted"));
+  row.append(content,button("Exporter",()=>run(async()=>{download(await request("backups/"+b.id),"LibraryQuality-"+b.id+".json");message("Sauvegarde exportée.");})),
+   button("Restaurer",()=>run(async()=>{if(dirty||anySchedule(saved))throw Error("Désactive et enregistre toutes les tâches planifiées avant la restauration.");if(!window.confirm("Restaurer cette sauvegarde ? Les champs changés depuis la sauvegarde seront ignorés."))return;await finishJob("restore",await startJob("restore","restore/"+b.id));})),
+   button("Supprimer",()=>run(async()=>{if(!window.confirm("Supprimer définitivement cette sauvegarde ? Les médias ne seront pas modifiés, mais cette restauration ne sera plus possible."))return;await request("backups/"+b.id+"/delete","POST");await loadHistory();await loadDashboard();message("Sauvegarde supprimée.");})));
+  box.append(row);
+ }
+ if(!history.length)box.append(el("p","Aucune sauvegarde disponible."));
+ paging($("tcHistoryPages"),history.length,historyPage,n=>{historyPage=n;renderHistory()});updateButtons();
+}
+function download(data,name){
+ const uri=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=el("a");a.href=uri;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(uri),1000);
+}
+async function readFile(file,max){
+ if(!file)return null;if(file.size>max)throw Error("Le fichier dépasse la taille maximale autorisée.");
+ try{return JSON.parse(await file.text());}catch{throw Error("Fichier JSON invalide.");}
+}
+$("tcSave").onclick=()=>run(save);
+$("tcReload").onclick=()=>{if(!dirty||window.confirm("Abandonner les modifications non enregistrées ?"))run(initialize);};
+$("tcRefresh").onclick=$("tcDashInventory").onclick=()=>run(inventoryJob);
+$("tcDashRefresh").onclick=()=>run(loadDashboard);
+$("tcDashPreview").onclick=()=>tab("preview");
+$("tcBatchShortcut").onclick=()=>{$("tcRuleHeading").scrollIntoView?.({block:"start"});};
+$("tcLockType").onchange=renderLockFields;
+$("tcLockReset").onclick=()=>{const type=$("tcLockType").value;draft.lockPolicies=draft.lockPolicies.filter(x=>x.itemType!==type);if(type==="*")draft.lockPolicies.push(...defaultSettings().lockPolicies);markDirty();renderLockFields();};
+$("tcLockSim").onclick=()=>{selectRule("lockTags");tab("preview");run(simulate);};
+$("tcPreview").onclick=()=>run(simulate);
+function sensitivePlan(p){
+ if(typeof p.requiresConfirmation==="boolean")return p.requiresConfirmation;
+ // Fail closed on old servers rather than guessing whether a change is safe.
+ return true;
+}
+async function applyPreview(confirmRisk){
+ if(dirty||!preview||preview.accessRuleConflicts.length||!preview.changedItems)return;
+ if(confirmRisk&&sensitivePlan(preview)){
+  const lines=preview.rule==="batch"?preview.plans.map(p=>rules[p.rule].name+" : "+fmt(p.changedItems)+" média(s)"):[rules[preview.rule||selectedRule()].name+" : "+fmt(preview.changedItems)+" média(s)"];
+  if(!window.confirm("Confirmer cette maintenance ?\n"+lines.join("\n")+"\nUne sauvegarde sera créée avant toute écriture. Annuler permet de consulter le détail.")){message("Exécution annulée. La simulation reste disponible.");return;}
+ }
+ const token=preview.token,rule=preview.rule||selectedRule(),chosen=preview.rules;preview=null;renderPreview();
+ try{if(rule==="batch"){await finishJob("batchApply",await startJob("batchApply","batch/apply",{token,rules:chosen}));}else await finishJob("apply",await startJob("apply","apply",{token,rule}));}
+ catch(e){await loadDashboard();throw e;}
+}
+async function execute(){
+ // A fresh read-only plan is always computed; server apply revalidates the token and checks access before writes.
+ await simulate();
+ if(!preview)return;
+ if(preview.accessRuleConflicts.length){message("Exécution bloquée : règles d’accès concernées.");return;}
+ if(!preview.changedItems){message("Aucune modification nécessaire.");return;}
+ await applyPreview(true);
+}
+$("tcExecute").onclick=()=>run(execute);
+$("tcApply").onclick=()=>run(()=>applyPreview(true));
+$("tcCancel").onclick=async()=>{
+ if(!job||job.status!=="running"||cancelPending)return;const id=job.id;cancelPending=true;updateButtons();
+ message("Annulation demandée…");
+ try{await request("jobs/"+id+"/cancel","POST");}catch(e){if(job?.id===id){cancelPending=false;message(e.message);updateButtons();}}
+};
+$("tcAllowedSearch").oninput=renderAllowed;
+$("tcSearch").oninput=$("tcFilter").onchange=$("tcTagType").onchange=$("tcSort").onchange=()=>{tagPage=0;renderTags()};
+$("tcSelectAll").onclick=()=>{for(const g of filteredTags())if(!allowedFor(g)&&!aliasFor(g))updateAllowed(g,g.variants[0]?.tag.trim()??g.key);markDirty();renderTags();renderAliases();};
+$("tcClearAll").onclick=()=>{
+ const selected=filteredTags().map(allowedFor).filter(Boolean);
+ const related=draft.aliases.filter(r=>selected.includes(r.target));
+ if(related.length&&!window.confirm("Supprimer aussi "+related.length+" règle(s) de fusion dont les cibles seront décochées ?"))return;
+ for(const t of selected)removeAllowed(t,false);markDirty();renderTags();renderAliases();
+};
+$("tcAliasSearch").oninput=renderAliases;$("tcAliasSource").oninput=renderSourceSuggestions;
+$("tcAliasAdd").onclick=()=>{try{addAlias();}catch(e){message(e.message);}};
+$("tcAllLibraries").onchange=()=>{draft.scope.allLibraries=$("tcAllLibraries").checked;markDirty();renderScope();};
+$("tcRetention").onchange=()=>{const n=Number($("tcRetention").value);if(!Number.isInteger(n)||n<0||n>3650){message("La rétention doit être comprise entre 0 et 3650 jours.");$("tcRetention").value=draft.retentionDays;return;}draft.retentionDays=n;markDirty();};
+$("tcItemSearch").oninput=$("tcItemType").onchange=()=>{itemPage=0;renderPreview();};
+$("tcHistoryRefresh").onclick=()=>run(loadHistory);
+$("tcPrune").onclick=()=>run(async()=>{if(dirty||!saved.retentionDays)return;if(!window.confirm("Purger les anciennes sauvegardes terminées selon la durée de conservation ?"))return;const r=await request("backups/prune","POST");await loadHistory();await loadDashboard();message(fmt(r.deleted)+" sauvegarde(s) supprimée(s).");});
+$("tcImportBackup").onclick=()=>$("tcBackupFile").click();
+$("tcBackupFile").onchange=()=>run(async()=>{
+ const file=$("tcBackupFile").files[0];$("tcBackupFile").value="";
+ let obj=await readFile(file,64*1024*1024);if(!obj)return;
+ if(obj.changes&&obj.id&&!obj.backup)obj={formatVersion:1,backup:obj,outcome:null};
+ if(!window.confirm("Importer cette sauvegarde ? Aucun média ne sera modifié."))return;
+ await request("backups/import","POST",obj);await loadHistory();await loadDashboard();message("Sauvegarde importée.");
+});
+$("tcExportConfig").onclick=()=>run(async()=>{if(dirty||lqChanges.size)throw Error("Enregistre d'abord la configuration et les règles qualité.");download(await request("configuration/export"),"LibraryQuality-configuration.json");message("Configuration exportée.");});
+$("tcImportConfig").onclick=()=>$("tcConfigFile").click();
+$("tcConfigFile").onchange=()=>run(async()=>{
+ const file=$("tcConfigFile").files[0];$("tcConfigFile").value="";
+ const obj=await readFile(file,64*1024*1024);if(!obj)return;
+ if(!window.confirm("Remplacer la configuration enregistrée, y compris les règles de fusion, le périmètre et, pour les exports complets, les règles qualité et exceptions ? La planification sera désactivée. Aucun média ne sera modifié."))return;
+ saved=normalized(await request("configuration/import","POST",obj));draft=copy(saved);dirty=false;preview=null;renderAll();lqSchema=null;lqChanges.clear();await lqLoad();await loadDashboard();await inventoryJob();message("Configuration importée. Tâches planifiées désactivées.");
+});
+for(const [kind,label] of Object.entries(mediaTypes))if(!types[kind]){const opt=el("option",label);opt.value=kind;$("tcItemType").append(opt);}
+run(initialize);
+})();
+</script>
+</div>
+</body>
+</html>

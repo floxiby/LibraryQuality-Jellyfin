@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "fdfdb2b7-ae3b-4c54-aa23-4163dc5ccb9b",
+    "name": "Library Quality",
+    "overview": "Library quality audit and metadata maintenance",
+    "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
+    "owner": "floxiby",
+    "category": "Maintenance",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/LibraryQuality-Jellyfin/main/thumb.png",
+    "versions": []
+  }
+]

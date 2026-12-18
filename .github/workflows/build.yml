@@ -1,0 +1,98 @@
+name: Build Library Quality
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish validated release and update catalog'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: library-quality-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: dotnet restore TagCleaner.csproj
+      - run: dotnet build TagCleaner.csproj -c Release --no-restore
+      - name: Run automated checks
+        run: |
+          dotnet run --project tests/Integration.csproj -c Release
+          node ui/build.cjs --check
+          npm ci
+          npm test
+      - name: Package
+        id: package
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json; print(json.load(open('meta.json'))['version'])")
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.0$ ]]; then
+            echo "Invalid plugin version: $version"
+            exit 1
+          fi
+          tag="v${version%.0}"
+          archive="LibraryQuality-${version}.zip"
+          mkdir package
+          cp bin/Release/net10.0/Jellyfin.Plugin.TagCleaner.dll meta.json icon.png thumb.png LICENSE README.fr.md package/
+          (cd package && zip "../$archive" *)
+          md5sum "$archive"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release_name=Library Quality ${version%.0}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.archive }}
+          path: ${{ steps.package.outputs.archive }}
+      - name: Publish release and catalog
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-release]')))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.package.outputs.tag }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          RELEASE_NAME: ${{ steps.package.outputs.release_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          notes=$(python3 -c "import json; print(json.load(open('meta.json'))['changelog'])")
+          gh release create "$TAG" "$ARCHIVE" --target "$GITHUB_SHA" --title "$RELEASE_NAME" --notes "$notes"
+          python3 - <<'PY'
+          import json, hashlib, datetime, os
+          from pathlib import Path
+          meta = json.loads(Path('meta.json').read_text())
+          archive = Path(os.environ['ARCHIVE'])
+          tag = os.environ['TAG']
+          manifest = Path('manifest.json')
+          catalog = json.loads(manifest.read_text())
+          entry = next((p for p in catalog if p.get('guid') == meta['guid']), None)
+          if entry is None:
+              entry = {'guid': meta['guid'], 'versions': []}
+              catalog.append(entry)
+          entry.update({k: meta[k] for k in ('guid','name','overview','description','owner','category')})
+          entry['imageUrl'] = f'https://raw.githubusercontent.com/{os.environ["GITHUB_REPOSITORY"]}/main/thumb.png'
+          version = dict(version=meta['version'], changelog=meta['changelog'], targetAbi=meta['targetAbi'],
+                         sourceUrl=f'https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/download/{tag}/{archive.name}',
+                         checksum=hashlib.md5(archive.read_bytes()).hexdigest(),
+                         timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat())
+          entry['versions'] = [version] + [v for v in entry.get('versions', []) if v.get('version') != meta['version']]
+          manifest.write_text(json.dumps(catalog, indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "Publish $RELEASE_NAME catalog"
+          git push origin HEAD:main

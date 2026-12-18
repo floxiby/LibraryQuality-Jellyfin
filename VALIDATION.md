@@ -1,0 +1,12 @@
+# Validation de Library Quality 1.0.0
+
+- Cible : Jellyfin.Controller / Jellyfin.Model 12.4.0, SDK .NET 10. Compilation Release : 0 erreur, 0 avertissement.
+- Tests backend : services simulés et types Jellyfin réels. Régression des quatre moteurs de maintenance, périmètres, autorisations, changements concurrents, jetons, journaux, restauration, planification, audit et lots. Nouveaux tests de risque (normalisation/dédoublonnage, ajout pur, suppression, verrouillage), gravité du synopsis par type, score pondéré par média, cumul des avertissements plafonné, exceptions et suspicions sans pénalité, exceptions groupées atomiques, nettoyage des seules références supprimées et recherche des médias par tag.
+- Le test historique de l’échec de transfert des studios utilise désormais des identifiants fixes pour garantir l’ordre voulu des groupes ; aucun changement du moteur de transfert.
+- Tests DOM jsdom : cinq onglets, normalisation directe et recherche des médias, planification, configuration, simulation et exécution sécurisée. Vérification du chemin sans confirmation pour un plan sûr, annulation d'une opération sensible, blocage sur conflit d'accès, exceptions groupées et export CSV, plus les tests historiques.
+- Test visuel Chromium : binaire absent dans l'environnement ; tentative de téléchargement non disponible. Interface testée via jsdom sans validation visuelle dans Jellyfin réel.
+- Identité inchangée, chemin des sauvegardes et réglages historiques conservés. L'exécution directe calcule le plan puis le serveur le recalcule et vérifie le jeton avant écriture. Les opérations sensibles restent soumises à confirmation. L'écriture s'arrête sur échec de mise à jour ; les sauvegardes restent accessibles.
+- Contrôles de qualité en lecture seule ; score global pondéré par média (100/90/0), exclut les suspicions actives et les exceptions. Détection langue/doublons heuristique. Vérification d'images limitée aux images enregistrées dans Jellyfin.
+- Aucun test automatisé sur un serveur Jellyfin réel. Vérifier la migration, les performances, le rendu et le fonctionnement avec les plugins installés avant production.
+
+- 0.6.0 : format 4 avec profils et exceptions, validation avant mise à jour unique, compatibilité des imports historiques, protection de toutes les sauvegardes de lots contre la purge automatique, retrait de l’ancien audit et vérification de la génération du HTML. Aucun changement de score ou de règles de maintenance.
