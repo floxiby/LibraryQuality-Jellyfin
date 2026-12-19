@@ -5,10 +5,10 @@
   "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
   "owner": "floxiby",
   "category": "Maintenance",
-  "version": "1.0.0.0",
+  "version": "1.0.1.0",
   "targetAbi": "12.4.0.0",
   "status": "Active",
   "autoUpdate": false,
-  "changelog": "Initial public release based on validated 0.6.0: unified quality audit, safe metadata maintenance, complete configuration export, and protected batch backups.",
+  "changelog": "Rename plugin assembly to Jellyfin.Plugin.LibraryQuality. Preserve GUID and backup paths. Copy legacy configuration XML before restarting Jellyfin.",
   "imagePath": "thumb.png"
 }

@@ -18,7 +18,7 @@ Jellyfin Server 12.4.0 (.NET 10). No JavaScript Injector, external database acce
    ```
 3. Install Library Quality from the plugin catalog and restart the server.
 
-For manual installation and upgrading from Tag Cleaner or Metadata Manager, follow the [French documentation](README.fr.md). The historical plugin GUID, assembly name and data paths intentionally remain unchanged to preserve configuration and backups.
+For manual installation and upgrading from Tag Cleaner or Metadata Manager, follow the [French documentation](README.fr.md). The historical plugin GUID and backup paths remain unchanged. Stop Jellyfin and copy the old configuration XML to the new assembly-based filename before restarting, as described in the French documentation.
 
 ## Features
 

@@ -1,4 +1,4 @@
-# Library Quality 1.0.0
+# Library Quality 1.0.1
 
 Anciennement Metadata Manager et Tag Cleaner. Plugin natif pour Jellyfin Server 12.4.0 / .NET 10. Auteur : floxiby. Ne dépend pas de JavaScript Injector ; aucun accès SQL direct.
 
@@ -19,11 +19,11 @@ Actualiser le catalogue, installer Library Quality et redémarrer Jellyfin. Comp
 1. Dans la version installée, désactiver et enregistrer toutes les tâches planifiées. Sauvegarder la configuration et la base de données du serveur.
 2. Arrêter Jellyfin (application ou service Windows).
 3. Déplacer TOUS les anciens dossiers Tag Cleaner, Metadata Manager et Library Quality hors du répertoire des plugins. Ne pas supprimer `plugins/configurations/Jellyfin.Plugin.TagCleaner.xml` ni `DataPath/TagCleaner/backups`.
-4. Créer le dossier `Library Quality_1.0.0.0` dans le dossier `plugins` du serveur (habituellement `C:\ProgramData\Jellyfin\Server\plugins` pour l'installation tray). Extraire le ZIP d'installation dedans. Les fichiers `Jellyfin.Plugin.TagCleaner.dll` et `meta.json` doivent être directement dans ce dossier.
-5. Redémarrer Jellyfin. Il ne doit rester qu'une entrée Library Quality dans Administration > Extensions. Fermer tout ancien onglet Tag Cleaner, ouvrir ses nouveaux paramètres et actualiser la page avec Ctrl+F5. Le titre doit afficher Library Quality 1.0.0.
+4. Créer le dossier `Library Quality_1.0.1.0` dans le dossier `plugins` du serveur (habituellement `C:\ProgramData\Jellyfin\Server\plugins` pour l'installation tray). Extraire le ZIP d'installation dedans. Les fichiers `Jellyfin.Plugin.LibraryQuality.dll` et `meta.json` doivent être directement dans ce dossier.
+5. Redémarrer Jellyfin. Il ne doit rester qu'une entrée Library Quality dans Administration > Extensions. Fermer tout ancien onglet Tag Cleaner, ouvrir ses nouveaux paramètres et actualiser la page avec Ctrl+F5. Le titre doit afficher Library Quality 1.0.1.
 6. Vérifier la liste blanche, le périmètre et les sauvegardes. Effectuer une simulation de chaque règle avant d'activer une tâche planifiée.
 
-Le GUID, le nom interne de l'assembly et les chemins de configuration/sauvegarde sont volontairement conservés pour permettre la migration. Les réglages existants sont conservés. Le verrouillage des tags reste la règle générale par défaut lors de la migration ; tous les autres champs sont préservés. La page porte la version 1.0.0 ; la route API (`MetadataManager/admin/v040`) reste compatible avec la version précédente. Ne pas installer les deux versions ensemble. Le catalogue public est disponible via le manifest ci-dessous après la publication de la release.
+Le GUID et les chemins de sauvegarde sont conservés. Avant le redémarrage, serveur arrêté, copier `plugins/configurations/Jellyfin.Plugin.TagCleaner.xml` vers `plugins/configurations/Jellyfin.Plugin.LibraryQuality.xml` si le nouveau fichier n’existe pas. Conserver l’ancien XML comme sauvegarde. Le verrouillage des tags reste la règle générale par défaut lors de la migration ; tous les autres champs sont préservés. La page porte la version 1.0.1 ; la route API (`MetadataManager/admin/v040`) reste compatible avec la version précédente. Ne pas installer les deux versions ensemble. Le catalogue public est disponible via le manifest ci-dessous après la publication de la release.
 
 ## Interface
 
@@ -123,7 +123,7 @@ dotnet restore
 dotnet build -c Release
 dotnet run --project tests/Integration.csproj -c Release
 ```
-DLL : `bin/Release/net10.0/Jellyfin.Plugin.TagCleaner.dll`.
+DLL : `bin/Release/net10.0/Jellyfin.Plugin.LibraryQuality.dll`.
 
 Tests d'interface : `npm install jsdom playwright`, `npx playwright install chromium`, puis `node tests/dom-test.cjs` et `node tests/ui-test.cjs` (variable CHROMIUM_PATH facultative). Les services Jellyfin sont simulés, les API de compilation utilisent les vrais paquets 12.4.0. Voir VALIDATION.md.
 
