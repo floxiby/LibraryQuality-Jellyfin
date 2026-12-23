@@ -71,7 +71,15 @@ public sealed class Controller(ILibraryManager library, IUserManager users, ITas
     [HttpGet("quality/schema")] public Task<IActionResult> QualitySchema() => Run(() => _cleaner.GetQualitySchema(), false);
     [HttpGet("quality/profiles")] public Task<IActionResult> QualityProfiles() => Run(() => _cleaner.GetQualityProfiles());
     [HttpPost("quality/profiles")] public Task<IActionResult> SaveQualityProfiles([FromBody] QualityProfile[] profiles) => Run(() => _cleaner.SaveQualityProfiles(profiles));
-    [HttpGet("quality/latest")] public Task<IActionResult> QualityLatest() => Run(() => new { report = _cleaner.LatestQuality() });
+    [HttpGet("quality/latest")] public Task<IActionResult> QualityLatest() => Run(() => new { report = _cleaner.LatestQuality(), startupEnabled = Plugin.Instance!.Configuration.QualityStartupEnabled });
+    [HttpPost("quality/startup")] public Task<IActionResult> QualityStartup([FromBody] bool enabled) => Run(() =>
+    {
+        var plugin = Plugin.Instance!;
+        var config = plugin.Configuration;
+        config.QualityStartupEnabled = enabled;
+        plugin.UpdateConfiguration(config);
+        return new { startupEnabled = enabled };
+    });
     [HttpPost("quality/ignore")] public Task<IActionResult> QualityIgnore([FromBody] QualityIgnoreRequest request) => Run(() => _cleaner.IgnoreQuality(request));
     [HttpPost("quality/ignore-batch")] public Task<IActionResult> QualityIgnoreBatch([FromBody] QualityIgnoreRequest[] requests) => Run(() => _cleaner.IgnoreQualityBatch(requests));
     [HttpPost("quality/prune-ignores")] public Task<IActionResult> PruneQualityIgnores() => Run(() => new { deleted = _cleaner.PruneQualityIgnores() });

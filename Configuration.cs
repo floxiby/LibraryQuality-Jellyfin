@@ -59,6 +59,7 @@ internal sealed partial class Cleaner
         {
             AllowedTags = allowed, ScheduledEnabled = request.ScheduledEnabled, Aliases = aliases,
             Scope = scope, RetentionDays = request.RetentionDays, Schedules = request.Schedules ?? new(),
+            QualityStartupEnabled = Plugin.Configuration.QualityStartupEnabled,
             QualityRulesVersion = Plugin.Configuration.QualityRulesVersion, QualityProfiles = Plugin.Configuration.QualityProfiles ?? [], QualityIgnores = Plugin.Configuration.QualityIgnores ?? [],
             LockPolicies = LockRules.Validate(request.LockPolicies)
         };

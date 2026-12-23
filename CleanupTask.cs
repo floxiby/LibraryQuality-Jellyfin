@@ -87,3 +87,27 @@ public sealed class PropagateTagsTask(ILibraryManager library, IUserManager user
     public override string Key => "MetadataManagerPropagate";
     public override string Description => "Ajoute les tags autorisés des collections à leurs contenus, sans saisons ni épisodes.";
 }
+
+public sealed class QualityStartupTask(ILibraryManager library, IUserManager users, ILogger<QualityStartupTask> logger) : IScheduledTask
+{
+    public string Name => "Library Quality : Analyse qualité";
+    public string Key => "LibraryQualityStartupScan";
+    public string Description => "Analyse en lecture seule deux minutes après le démarrage du serveur.";
+    public string Category => "Maintenance";
+    public IEnumerable<TaskTriggerInfo> GetDefaultTriggers() =>
+        [new TaskTriggerInfo { Type = TaskTriggerInfoType.StartupTrigger }];
+
+    public async Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
+    {
+        if (Plugin.Instance?.Configuration.QualityStartupEnabled != true) { progress.Report(100); return; }
+        await Task.Delay(TimeSpan.FromMinutes(2), cancellationToken);
+        await Cleaner.Gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (Plugin.Instance?.Configuration.QualityStartupEnabled != true) { progress.Report(100); return; }
+            var cleaner = new Cleaner(library, users, logger);
+            cleaner.ScanQuality(cancellationToken, progress);
+        }
+        finally { Cleaner.Gate.Release(); }
+    }
+}

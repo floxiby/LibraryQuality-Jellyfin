@@ -33,7 +33,7 @@ async function lqLoad(){
   lqOptions($("lqType"),[["*","Tous les types"],...lqSchema.types.map(t=>[t,mediaTypes[t]||t])],"*");
   lqOptions($("lqLibrary"),[["*","Toutes les bibliothèques"],...libraries.map(l=>[l.id,l.name])]);lqRenderProfile();
  }
- const r=await request("quality/latest");lqSetReport(r.report);
+ const r=await request("quality/latest");$("lqStartup").checked=!!r.startupEnabled;$("lqStartup").disabled=false;lqSetReport(r.report);
 }
 async function lqSaveProfile(reset){
  const l=$("lqLibrary").value,ts=lqSelectedTypes();
@@ -89,6 +89,12 @@ function lqRenderReport(){
  const score=el("div",undefined,"tc-stat");score.append(el("span","Qualité globale","tc-muted"),el("strong",r.globalQuality==null?"—":r.globalQuality.toLocaleString("fr-FR")+" %"));st.prepend(score);box.append(st);
  if(r.anomalyMedia!=null&&r.warningOnlyMedia!=null)box.append(el("p",fmt(r.anomalyMedia)+" média(s) avec anomalie · "+fmt(r.warningOnlyMedia)+" média(s) avec avertissements uniquement.","tc-muted"));
  box.append(el("p","Dernière analyse : "+date(r.createdUtc)+". Résultats à actualiser après modification des médias ou règles.","tc-muted"));
+ if(r.libraryScores==null)box.append(el("p","Relance l’analyse pour obtenir les scores par bibliothèque.","tc-muted"));
+ else if(r.libraryScores.length){
+  const grid=el("div",undefined,"tc-stats");
+  for(const s of r.libraryScores){const card=el("div",undefined,"tc-stat");card.append(el("span",s.library.name,"tc-muted"),el("strong",s.score==null?"—":s.score.toLocaleString("fr-FR")+" %"),el("span",fmt(s.totalItems)+" média(s) analysé(s)","tc-muted"));grid.append(card);}
+  box.append(el("h3","Scores par bibliothèque"),grid);
+ }
  const counters=el("div",undefined,"tc-tags");for(const [code,n] of Object.entries(r.counts).sort((a,b)=>b[1]-a[1]))counters.append(button((lqIssueNames[code]||code)+" · "+fmt(n),()=>{$("lqFilterIssue").value=code;$("lqFilterIgnored").value="active";lqPage=0;lqSaveFilters();lqRenderReport();}));box.append(counters);
  const rows=lqRows();lqPage=Math.max(0,Math.min(lqPage,Math.ceil(rows.length/pageSize)-1));list.append(el("p",fmt(rows.length)+" média(s) correspondant aux filtres.","tc-muted"));for(const row of rows.slice(lqPage*pageSize,(lqPage+1)*pageSize))list.append(lqRow(row));paging(pages,rows.length,lqPage,n=>{lqPage=n;lqRenderReport();});updateButtons();
 }
@@ -103,6 +109,7 @@ $("lqType").onchange=$("lqLibrary").onchange=()=>{
  lqRenderProfile();
 };
 $("lqSave").onclick=()=>run(()=>lqSaveProfile(false));$("lqReset").onclick=()=>run(()=>lqSaveProfile(true));
+$("lqStartup").onchange=()=>{const enabled=$("lqStartup").checked;run(async()=>{try{const result=await request("quality/startup","POST",enabled);$("lqStartup").checked=result.startupEnabled;message("Analyse au démarrage : "+(result.startupEnabled?"activée":"désactivée")+".");}catch(e){$("lqStartup").checked=!enabled;throw e;}});};
 $("lqScan").onclick=()=>run(async()=>{if(dirty||lqChanges.size)throw Error("Enregistre d’abord la configuration et les règles.");await finishJob("quality",await startJob("quality"));});
 $("lqExport").onclick=lqExport;
 for(const id of ["lqFilterLibrary","lqFilterType","lqSeverity","lqFilterIssue","lqFilterIgnored","lqFrom","lqTo","lqSearch"])$(id).oninput=()=>{lqPage=0;lqSaveFilters();lqRenderReport();};

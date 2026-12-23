@@ -13,6 +13,7 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public CleanupScope Scope { get; set; } = new();
     public int RetentionDays { get; set; }
     public MaintenanceSchedules Schedules { get; set; } = new();
+    public bool QualityStartupEnabled { get; set; } = true;
     public int QualityRulesVersion { get; set; }
     public QualityProfile[] QualityProfiles { get; set; } = [];
     public QualityIgnore[] QualityIgnores { get; set; } = [];

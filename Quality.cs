@@ -16,16 +16,29 @@ public sealed class QualityIgnore
     public string Issue { get; set; } = "";
 }
 public sealed record QualitySchema(string[] Types, string[] Checks, QualityProfile[] Defaults);
-public sealed record QualityFinding(Guid Id, string Name, string Type, DateTime DateCreated, LibraryChoice[] Libraries, string[] Issues);
-public sealed record QualityRaw(int TotalItems, QualityFinding[] Findings, DateTimeOffset CreatedUtc);
+public sealed record QualityFinding(Guid Id, string Name, string Type, DateTime DateCreated, LibraryChoice[] Libraries, string[] Issues, Dictionary<Guid,string[]>? LibraryIssues = null);
+public sealed record QualityLibraryTotal(LibraryChoice Library, int TotalItems);
+public sealed record QualityLibraryScore(LibraryChoice Library, int TotalItems, double? Score, int AnomalyMedia, int WarningOnlyMedia);
+public sealed record QualityRaw(int TotalItems, QualityFinding[] Findings, DateTimeOffset CreatedUtc, QualityLibraryTotal[]? LibraryTotals = null);
 public sealed record QualityIssue(string Code, bool Ignored, string Severity);
 public sealed record QualityRow(Guid Id, string Name, string Type, DateTime DateCreated, LibraryChoice[] Libraries, QualityIssue[] Issues);
-public sealed record QualityReport(int TotalItems, int AffectedItems, int IgnoredIssues, double? GlobalQuality, Dictionary<string,int> Counts, QualityRow[] Findings, DateTimeOffset CreatedUtc, Dictionary<string,int> SeverityCounts, int ScoredAffectedItems, int AnomalyMedia, int WarningOnlyMedia);
+public sealed record QualityReport(int TotalItems, int AffectedItems, int IgnoredIssues, double? GlobalQuality, Dictionary<string,int> Counts, QualityRow[] Findings, DateTimeOffset CreatedUtc, Dictionary<string,int> SeverityCounts, int ScoredAffectedItems, int AnomalyMedia, int WarningOnlyMedia, QualityLibraryScore[]? LibraryScores = null);
 public sealed record QualityIgnoreRequest(Guid ItemId, string Issue, bool Ignored);
 
 internal static class QualityRules
 {
     internal const double WarningPenalty = 0.1;
+    internal static string CheckForIssue(string issue) => issue switch
+    {
+        "missingTitle" => "title", "missingOverview" => "overview", "missingDate" => "date",
+        "missingGenres" => "genres", "missingStudios" => "studios", "missingPrimary" => "primary",
+        "missingLogo" => "logo", "missingBackdrop" => "backdrop", "missingThumb" => "thumb",
+        "missingProvider" => "provider", "nonFrench" or "languageSuspect" => "language",
+        "dateConflict" => "contradictions", "childStudios" or "orphanSeries" => "seriesHierarchy",
+        "disallowedTags" or "noncanonicalTags" => "maintenanceTags", "lockPolicy" => "maintenanceLocks",
+        _ => "duplicates"
+    };
+    internal static double? Score(int total, int anomalies, int warnings) => total == 0 ? null : Math.Round(100.0 * (total - anomalies - WarningPenalty * warnings) / total, 1);
     internal static string Severity(string code, string type) => code switch
     {
         "missingOverview" when type is "Episode" or "Season" => "warning",
@@ -172,10 +185,27 @@ internal sealed partial class Cleaner
             if(row.Issues.Any(i=>!i.Ignored&&i.Severity=="anomaly")) anomalyMedia++;
             else if(row.Issues.Any(i=>!i.Ignored&&i.Severity=="warning")) warningOnlyMedia++;
         }
-        var penalty=anomalyMedia+QualityRules.WarningPenalty*warningOnlyMedia;
         var severity=active.SelectMany(r=>r.Issues.Where(i=>!i.Ignored)).GroupBy(i=>i.Severity).ToDictionary(g=>g.Key,g=>g.Count());
-        return new(raw.TotalItems,active.Length,rows.Sum(r=>r.Issues.Count(i=>i.Ignored)),raw.TotalItems==0?null:Math.Round(100.0*(raw.TotalItems-penalty)/raw.TotalItems,1),
-            counts,rows,raw.CreatedUtc,severity,anomalyMedia+warningOnlyMedia,anomalyMedia,warningOnlyMedia);
+        var libraryPenalties = new Dictionary<Guid,(int Anomalies,int Warnings)>();
+        foreach (var finding in raw.Findings)
+        {
+            if (finding.LibraryIssues is null) continue;
+            foreach (var (libraryId, issues) in finding.LibraryIssues)
+            {
+                var current = libraryPenalties.GetValueOrDefault(libraryId);
+                var severities = issues.Where(i => !ignored.Contains((finding.Id,i))).Select(i => QualityRules.Severity(i,finding.Type)).ToArray();
+                if (severities.Contains("anomaly")) current.Anomalies++;
+                else if (severities.Contains("warning")) current.Warnings++;
+                libraryPenalties[libraryId] = current;
+            }
+        }
+        var libraryScores = raw.LibraryTotals?.Select(t =>
+        {
+            var p = libraryPenalties.GetValueOrDefault(t.Library.Id);
+            return new QualityLibraryScore(t.Library,t.TotalItems,QualityRules.Score(t.TotalItems,p.Anomalies,p.Warnings),p.Anomalies,p.Warnings);
+        }).ToArray();
+        return new(raw.TotalItems,active.Length,rows.Sum(r=>r.Issues.Count(i=>i.Ignored)),QualityRules.Score(raw.TotalItems,anomalyMedia,warningOnlyMedia),
+            counts,rows,raw.CreatedUtc,severity,anomalyMedia+warningOnlyMedia,anomalyMedia,warningOnlyMedia,libraryScores);
     }
     internal QualityReport ScanQuality(CancellationToken ct,IProgress<double>? progress=null)
     {
@@ -189,21 +219,28 @@ internal sealed partial class Cleaner
         var map=TagRules.MakeMap(config.AllowedTags,config.Aliases);
         var scope=config.Scope??new CleanupScope();
         var selected=scope.LibraryIds.ToHashSet();
-        var candidates=new List<(BaseItem Item,string Type,LibraryChoice[] Libs,string[] Checks)>();
+        var candidates=new List<(BaseItem Item,string Type,LibraryChoice[] Libs,string[] Checks,Dictionary<Guid,string[]> LibraryChecks)>();
+        var libraryTotals=known.Keys.ToDictionary(id=>id,id=>0);
         foreach(var item in items)
         {
             ct.ThrowIfCancellationRequested();
             var libs=library.GetCollectionFolders(item).Where(f=>known.ContainsKey(f.Id)).Select(f=>known[f.Id]).DistinctBy(l=>l.Id).ToArray();
             var type=item.GetBaseItemKind().ToString();
             var checks=QualityRules.Resolve(type,libs,profiles);
-            if(checks.Length>0)candidates.Add((item,type,libs,checks));
+            if(checks.Length>0)
+            {
+                var libraryChecks=libs.Select(l=>(l.Id,Checks:QualityRules.Resolve(type,[l],profiles))).Where(x=>x.Checks.Length>0).ToDictionary(x=>x.Id,x=>x.Checks);
+                foreach(var id in libraryChecks.Keys)libraryTotals[id]++;
+                candidates.Add((item,type,libs,checks,libraryChecks));
+            }
         }
         // Identical provider IDs on different same-type items and matching movie/series title + year are possible duplicates, never auto-corrected.
         var idGroups=candidates.SelectMany(c=>QualityRules.Ids(c.Item).Select(p=>(Key:c.Type+"|"+p.Key.ToUpperInvariant()+"|"+p.Value.Trim().ToUpperInvariant(),c.Item.Id)))
             .GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Id).Distinct().Count()>1).SelectMany(g=>g.Select(x=>x.Id)).ToHashSet();
         var nameGroups=candidates.Where(c=>c.Type is "Movie" or "Series" && !string.IsNullOrWhiteSpace(c.Item.Name) && c.Item.ProductionYear.HasValue)
             .SelectMany(c=>c.Libs.Select(l=>(Key:(l.Id,c.Type,c.Item.Name.Trim().ToUpperInvariant(),c.Item.ProductionYear),c.Item.Id)))
-            .GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Id).Distinct().Count()>1).SelectMany(g=>g.Select(x=>x.Id)).ToHashSet();
+            .GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Id).Distinct().Count()>1).SelectMany(g=>g.Select(x=>(LibraryId:x.Key.Id,ItemId:x.Id))).ToHashSet();
+        var nameGroupItems=nameGroups.Select(x=>x.Item2).ToHashSet();
         var findings=new List<QualityFinding>();
         int done=0;
         foreach(var c in candidates)
@@ -222,7 +259,7 @@ internal sealed partial class Cleaner
             if(On("language")&&QualityRules.Language(item.Overview) is string language)issues.Add(language);
             Flag("contradictions",item.PremiereDate is DateTime d && item.ProductionYear is int y && d.Year!=y,"dateConflict");
             Flag("duplicates",QualityRules.Dup(item.Genres),"duplicateGenres");Flag("duplicates",QualityRules.Dup(item.Studios),"duplicateStudios");
-            Flag("duplicates",idGroups.Contains(item.Id),"duplicateProvider");Flag("duplicates",nameGroups.Contains(item.Id),"duplicateTitle");
+            Flag("duplicates",idGroups.Contains(item.Id),"duplicateProvider");Flag("duplicates",nameGroupItems.Contains(item.Id),"duplicateTitle");
             Flag("duplicates",QualityRules.Dup(item.Tags),"duplicateTags");
             if(On("seriesHierarchy")&&c.Type is "Season" or "Episode")
             {
@@ -236,11 +273,15 @@ internal sealed partial class Cleaner
                 if(tags.Any(t=>t is not null&&map.TryGetValue(t.Trim(),out var canonical)&&t!=canonical))issues.Add("noncanonicalTags");
             }
             if(On("maintenanceLocks")&&LockRules.Plan(item,locks[c.Type]) is not null)issues.Add("lockPolicy");
-            if(issues.Count>0)findings.Add(new(item.Id,item.Name??"",c.Type,item.DateCreated,c.Libs,issues.ToArray()));
+            if(issues.Count>0)
+            {
+                var libraryIssues=c.LibraryChecks.ToDictionary(k=>k.Key,k=>issues.Where(i=>k.Value.Contains(QualityRules.CheckForIssue(i)) && (i!="duplicateTitle" || nameGroups.Contains((k.Key,item.Id)))).ToArray());
+                findings.Add(new(item.Id,item.Name??"",c.Type,item.DateCreated,c.Libs,issues.ToArray(),libraryIssues));
+            }
             if(++done%100==0)progress?.Report(done*100.0/Math.Max(1,candidates.Count));
         }
         ct.ThrowIfCancellationRequested();
-        var raw=new QualityRaw(candidates.Count,findings.OrderBy(r=>r.Name,StringComparer.OrdinalIgnoreCase).ThenBy(r=>r.Id).ToArray(),DateTimeOffset.UtcNow);
+        var raw=new QualityRaw(candidates.Count,findings.OrderBy(r=>r.Name,StringComparer.OrdinalIgnoreCase).ThenBy(r=>r.Id).ToArray(),DateTimeOffset.UtcNow,known.Values.Select(l=>new QualityLibraryTotal(l,libraryTotals[l.Id])).ToArray());
         Directory.CreateDirectory(Path.GetDirectoryName(QualityPath)!);
         var tmp=QualityPath+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{using(var stream=File.Create(tmp)) System.Text.Json.JsonSerializer.Serialize(stream,raw,ApiJson);ct.ThrowIfCancellationRequested();File.Move(tmp,QualityPath,true);}

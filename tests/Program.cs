@@ -353,6 +353,15 @@ try
     Assert(weightedIgnored.GlobalQuality==97&&weightedIgnored.AnomalyMedia==0&&weightedIgnored.WarningOnlyMedia==3,"Ignoring an anomaly restores the next active severity");
     plugin.Configuration.QualityIgnores=savedIgnores;
     Assert(cleaner.QualitySummary(new QualityRaw(0,[],DateTimeOffset.UtcNow)).GlobalQuality is null,"No score for empty library");
+    var scoreLibraryA = new LibraryChoice(Guid.NewGuid(),"A");
+    var scoreLibraryB = new LibraryChoice(Guid.NewGuid(),"B");
+    var perLibraryFinding = new QualityFinding(Guid.NewGuid(),"Shared","Movie",DateTime.UtcNow,[scoreLibraryA,scoreLibraryB],["missingTitle","missingGenres"],
+        new Dictionary<Guid,string[]> { [scoreLibraryA.Id]=["missingTitle"],[scoreLibraryB.Id]=["missingGenres"] });
+    var perLibraryRaw = new QualityRaw(1,[perLibraryFinding],DateTimeOffset.UtcNow,[new QualityLibraryTotal(scoreLibraryA,1),new QualityLibraryTotal(scoreLibraryB,1)]);
+    var byLibrary=cleaner.QualitySummary(perLibraryRaw).LibraryScores!;
+    Assert(byLibrary[0].Score==0&&byLibrary[1].Score==90,"Library scores use the checks enabled for each membership");
+    Assert(cleaner.QualitySummary(new QualityRaw(1,[],DateTimeOffset.UtcNow)).LibraryScores is null,"Old reports require a new scan for per-library scores");
+
     var renamed=new PreviewResult("test",1,1,0,1,[new Change(movies[0].Id,"Film","Movie",["marvel","MARVEL"],["Marvel"],false)],[]);
     Assert(!renamed.RequiresConfirmation&&(renamed with { Changes=[new Change(movies[0].Id,"Film","Movie",["marvel","junk"],["Marvel"],false)] }).RequiresConfirmation,"Risk distinguishes case/dedup from actual tag removal");
     Assert((renamed with { Changes=[new Change(movies[0].Id,"Film","Movie",[],["Tags"],false,"Locks")] }).RequiresConfirmation,"Lock edits always sensitive");
