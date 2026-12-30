@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Model.Entities;
 
 namespace TagCleaner;
@@ -36,29 +37,32 @@ internal static class QualityRules
         "missingProvider" => "provider", "nonFrench" or "languageSuspect" => "language",
         "dateConflict" => "contradictions", "childStudios" or "orphanSeries" => "seriesHierarchy",
         "disallowedTags" or "noncanonicalTags" => "maintenanceTags", "lockPolicy" => "maintenanceLocks",
+        "missingEpisodeNumber" or "invalidEpisodeNumber" or "duplicateEpisodeNumber" or "seasonNumberMismatch" => "episodeNumbers",
+        "emptySeason" => "emptySeason", "missingAgeRating" or "invalidAgeRating" => "ageRating",
+        "invalidProviderId" => "providerFormat", "residualHtml" => "html", "suspectTitle" => "titleConsistency",
         _ => "duplicates"
     };
     internal static double? Score(int total, int anomalies, int warnings) => total == 0 ? null : Math.Round(100.0 * (total - anomalies - WarningPenalty * warnings) / total, 1);
     internal static string Severity(string code, string type) => code switch
     {
         "missingOverview" when type is "Episode" or "Season" => "warning",
-        "missingTitle" or "missingOverview" or "missingDate" or "missingPrimary" or "missingProvider" => "anomaly",
-        "nonFrench" or "languageSuspect" or "dateConflict" or "duplicateProvider" or "duplicateTitle" => "review",
+        "missingTitle" or "missingOverview" or "missingDate" or "missingPrimary" or "missingProvider" or "missingEpisodeNumber" or "invalidEpisodeNumber" => "anomaly",
+        "nonFrench" or "languageSuspect" or "dateConflict" or "duplicateProvider" or "duplicateTitle" or "duplicateEpisodeNumber" or "seasonNumberMismatch" or "invalidAgeRating" or "suspectTitle" => "review",
         _ => "warning"
     };
-    internal static readonly string[] Checks = ["title","overview","date","genres","studios","primary","logo","backdrop","thumb","provider","language","contradictions","duplicates","maintenanceTags","maintenanceLocks","seriesHierarchy"];
+    internal static readonly string[] Checks = ["title","overview","date","genres","studios","primary","logo","backdrop","thumb","provider","language","contradictions","duplicates","maintenanceTags","maintenanceLocks","seriesHierarchy","episodeNumbers","emptySeason","ageRating","providerFormat","html","titleConsistency"];
     internal static readonly string[] Types = MaintenanceRules.MediaKinds.Select(k=>k.ToString()).ToArray();
     internal static readonly string[] Providers = ["Tmdb","Imdb","Tvdb","AniList","AniDb"];
-    internal static readonly string[] Issues = ["missingTitle","missingOverview","missingDate","missingGenres","missingStudios","missingPrimary","missingLogo","missingBackdrop","missingThumb","missingProvider","nonFrench","languageSuspect","dateConflict","duplicateGenres","duplicateStudios","duplicateProvider","duplicateTitle","duplicateTags","childStudios","orphanSeries","disallowedTags","noncanonicalTags","lockPolicy"];
+    internal static readonly string[] Issues = ["missingTitle","missingOverview","missingDate","missingGenres","missingStudios","missingPrimary","missingLogo","missingBackdrop","missingThumb","missingProvider","nonFrench","languageSuspect","dateConflict","duplicateGenres","duplicateStudios","duplicateProvider","duplicateTitle","duplicateTags","childStudios","orphanSeries","disallowedTags","noncanonicalTags","lockPolicy","missingEpisodeNumber","invalidEpisodeNumber","duplicateEpisodeNumber","seasonNumberMismatch","emptySeason","missingAgeRating","invalidAgeRating","invalidProviderId","residualHtml","suspectTitle"];
     internal static string[] MaintenanceChecks(string type) => type is "Season" or "Episode" ? ["maintenanceTags","maintenanceLocks","seriesHierarchy"] : ["maintenanceTags","maintenanceLocks"];
     internal static QualityProfile[] Defaults() => Types.Select(t => new QualityProfile { ItemType=t, Checks=(t switch
     {
-        "Movie" or "Series" => Checks.Where(c=>!c.StartsWith("maintenance")&&c!="seriesHierarchy").ToArray(),
-        "Episode" => ["title","overview","date","thumb","language","contradictions","duplicates"],
-        "Season" => ["title","overview","primary","contradictions","duplicates"],
+        "Movie" or "Series" => Checks.Where(c=>!c.StartsWith("maintenance")&&c is not ("seriesHierarchy" or "episodeNumbers" or "emptySeason")).ToArray(),
+        "Episode" => ["title","overview","date","thumb","language","contradictions","duplicates","episodeNumbers","providerFormat","html"],
+        "Season" => ["title","overview","primary","contradictions","duplicates","emptySeason","providerFormat","html"],
         "Video" or "MusicVideo" or "Recording" or "Trailer" => ["title","primary","contradictions","duplicates"],
-        "Book" or "AudioBook" => ["title","overview","primary","language","contradictions","duplicates"],
-        "BoxSet" => ["title","primary","backdrop","overview","language","duplicates"],
+        "Book" or "AudioBook" => ["title","overview","primary","language","contradictions","duplicates","html"],
+        "BoxSet" => ["title","primary","backdrop","overview","language","duplicates","html"],
         "MusicAlbum" or "MusicArtist" or "PhotoAlbum" => ["title","primary","duplicates"],
         _ => ["title","duplicates"]
     }).Concat(MaintenanceChecks(t)).Distinct().ToArray()}).ToArray();
@@ -118,6 +122,48 @@ internal static class QualityRules
     }
     internal static IEnumerable<KeyValuePair<string,string>> Ids(BaseItem item) =>
         (item.ProviderIds??new Dictionary<string,string>()).Where(k=>Providers.Contains(k.Key,StringComparer.OrdinalIgnoreCase)&&!string.IsNullOrWhiteSpace(k.Value));
+    // Do not validate unknown providers or try to contact any external service.
+    internal static bool InvalidProviderId(string key,string? value)
+    {
+        if(string.IsNullOrWhiteSpace(value)) return false;
+        if(!Providers.Contains(key,StringComparer.OrdinalIgnoreCase)) return false;
+        var id=value.Trim();
+        if(key.Equals("Imdb",StringComparison.OrdinalIgnoreCase)) return !Regex.IsMatch(id,@"^tt[0-9]{7,}$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant) || id.Skip(2).All(c=>c=='0');
+        return !Regex.IsMatch(id,@"^[0-9]+$",RegexOptions.CultureInvariant) || id.All(c=>c=='0');
+    }
+    internal static bool InvalidRating(string? value)
+    {
+        if(string.IsNullOrWhiteSpace(value)) return false;
+        var rating=value.Trim();
+        // Ratings vary widely by country. Only obviously malformed values or ages are flagged.
+        if(Regex.IsMatch(rating,@"^(?:null|undefined|nan|n/?a|\?|[-_]+)$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant)) return true;
+        var age=Regex.Match(rating,@"^(?:(?:FR|FSK|PEGI)\s*[-:]?\s*)?[-+]?\s*(?<age>[0-9]{1,5})\s*\+?$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        if(age.Success) return int.Parse(age.Groups["age"].Value,System.Globalization.CultureInfo.InvariantCulture)>21;
+        return !rating.Any(char.IsLetterOrDigit);
+    }
+    private static readonly Regex HtmlMarkup = new(@"</?(?:a|b|br|div|em|i|img|li|ol|p|span|strong|u|ul|h[1-6]|script|style|table|blockquote)\b[^>]*>|&(?:amp|lt|gt|quot|apos|nbsp|#[0-9]+|#x[0-9a-f]+);",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant|RegexOptions.Compiled);
+    internal static bool HasHtml(string? value) => !string.IsNullOrWhiteSpace(value)&&HtmlMarkup.IsMatch(value);
+    private static bool TechnicalTitle(string value) => Regex.IsMatch(value.Trim(),@"^(?:tt[0-9]{7,}|(?:tmdb|imdb|tvdb|anidb|anilist)\s*[:#]\s*[0-9]+|null|undefined|untitled|sans titre|unknown|inconnu|n/?a)$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+    internal static bool SuspectTitles(string? title,string? original) =>
+        !string.IsNullOrWhiteSpace(title)&&!string.IsNullOrWhiteSpace(original)&&
+        !string.Equals(title.Trim(),original.Trim(),StringComparison.OrdinalIgnoreCase)&&
+        TechnicalTitle(title)!=TechnicalTitle(original);
+    internal static bool InvalidEpisodeNumber(int? season,int? start,int? end) =>
+        start.HasValue && (start.Value<0 || (start.Value==0 && season is >0) || (end.HasValue && end.Value<start.Value)) || season is <0;
+    internal static HashSet<Guid> OverlappingEpisodes(IEnumerable<(Guid Id,Guid Series,int Season,int Start,int End)> episodes)
+    {
+        var overlaps=new HashSet<Guid>();
+        foreach(var group in episodes.GroupBy(e=>(e.Series,e.Season)))
+        {
+            int? maxEnd=null;Guid owner=Guid.Empty;
+            foreach(var e in group.OrderBy(e=>e.Start).ThenByDescending(e=>e.End))
+            {
+                if(maxEnd.HasValue && e.Start<=maxEnd.Value){overlaps.Add(owner);overlaps.Add(e.Id);}
+                if(!maxEnd.HasValue || e.End>maxEnd.Value){maxEnd=e.End;owner=e.Id;}
+            }
+        }
+        return overlaps;
+    }
     internal static bool Dup(IEnumerable<string>? values) => (values??[]).Where(x=>!string.IsNullOrWhiteSpace(x)).GroupBy(x=>x.Trim(),StringComparer.OrdinalIgnoreCase).Any(g=>g.Count()>1);
 }
 
@@ -215,6 +261,33 @@ internal sealed partial class Cleaner
         var known=Libraries().ToDictionary(l=>l.Id);
         var config=Settings();
         var allSeries=items.Where(i=>i.GetBaseItemKind().ToString()=="Series").Select(i=>i.Id).ToHashSet();
+        // Use the entire library, not just the enabled audit candidates, to determine season occupancy.
+        var seasons=items.Where(i=>i.GetBaseItemKind().ToString()=="Season").ToDictionary(i=>i.Id);
+        var episodes=items.Where(i=>i.GetBaseItemKind().ToString()=="Episode").ToArray();
+        var occupiedSeasons=new HashSet<Guid>();
+        var occupiedNumbers=new HashSet<(Guid Series,int Number)>();
+        var numbering=new List<(Guid Id,Guid Series,int Season,int Start,int End)>();
+        var seasonMismatches=new HashSet<Guid>();
+        foreach(var episode in episodes)
+        {
+            ct.ThrowIfCancellationRequested();
+            var series=ResolveSeries(episode);
+            var seasonId=episode is Episode e && e.SeasonId!=Guid.Empty?e.SeasonId:episode.ParentId;
+            var seasonNumber=episode.ParentIndexNumber;
+            var end=episode is Episode realEpisode?realEpisode.IndexNumberEnd:null;
+            if(seasons.TryGetValue(seasonId,out var actualSeason))
+            {
+                occupiedSeasons.Add(seasonId);
+                if(actualSeason.IndexNumber.HasValue && seasonNumber.HasValue && actualSeason.IndexNumber!=seasonNumber)
+                    seasonMismatches.Add(episode.Id);
+                seasonNumber=actualSeason.IndexNumber??seasonNumber;
+                if(series==Guid.Empty)series=ResolveSeries(actualSeason);
+            }
+            else if(series!=Guid.Empty && seasonNumber is int n)occupiedNumbers.Add((series,n));
+            if(series!=Guid.Empty && seasonNumber is int number && episode.IndexNumber is int start && !QualityRules.InvalidEpisodeNumber(number,start,end))
+                numbering.Add((episode.Id,series,number,start,end??start));
+        }
+        var overlapping=QualityRules.OverlappingEpisodes(numbering);
         var locks=LockRules.Resolve(config.LockPolicies);
         var map=TagRules.MakeMap(config.AllowedTags,config.Aliases);
         var scope=config.Scope??new CleanupScope();
@@ -256,6 +329,27 @@ internal sealed partial class Cleaner
             foreach(var (check,image,code) in new[]{("primary",ImageType.Primary,"missingPrimary"),("logo",ImageType.Logo,"missingLogo"),("backdrop",ImageType.Backdrop,"missingBackdrop"),("thumb",ImageType.Thumb,"missingThumb")})
                 if(On(check)&&!item.HasImage(image)) issues.Add(code);
             Flag("provider",!QualityRules.Ids(item).Any(),"missingProvider");
+            if(On("providerFormat")&&c.Type is "Movie" or "Series" or "Season" or "Episode")
+                Flag("providerFormat",QualityRules.Ids(item).Any(p=>QualityRules.InvalidProviderId(p.Key,p.Value)),"invalidProviderId");
+            if(c.Type is "Movie" or "Series")
+            {
+                Flag("ageRating",string.IsNullOrWhiteSpace(item.OfficialRating),"missingAgeRating");
+                Flag("ageRating",QualityRules.InvalidRating(item.OfficialRating),"invalidAgeRating");
+                Flag("titleConsistency",QualityRules.SuspectTitles(item.Name,item.OriginalTitle),"suspectTitle");
+            }
+            if(On("html"))Flag("html",QualityRules.HasHtml(item.Name)||QualityRules.HasHtml(item.OriginalTitle)||QualityRules.HasHtml(item.Overview),"residualHtml");
+            if(c.Type=="Episode" && On("episodeNumbers"))
+            {
+                Flag("episodeNumbers",!item.IndexNumber.HasValue,"missingEpisodeNumber");
+                Flag("episodeNumbers",QualityRules.InvalidEpisodeNumber(item.ParentIndexNumber,item.IndexNumber,item is Episode actual?actual.IndexNumberEnd:null),"invalidEpisodeNumber");
+                Flag("episodeNumbers",overlapping.Contains(item.Id),"duplicateEpisodeNumber");
+                Flag("episodeNumbers",seasonMismatches.Contains(item.Id),"seasonNumberMismatch");
+            }
+            if(c.Type=="Season" && On("emptySeason"))
+            {
+                var parent=ResolveSeries(item);
+                Flag("emptySeason",!occupiedSeasons.Contains(item.Id)&&!(parent!=Guid.Empty&&item.IndexNumber is int no&&occupiedNumbers.Contains((parent,no))),"emptySeason");
+            }
             if(On("language")&&QualityRules.Language(item.Overview) is string language)issues.Add(language);
             Flag("contradictions",item.PremiereDate is DateTime d && item.ProductionYear is int y && d.Year!=y,"dateConflict");
             Flag("duplicates",QualityRules.Dup(item.Genres),"duplicateGenres");Flag("duplicates",QualityRules.Dup(item.Studios),"duplicateStudios");

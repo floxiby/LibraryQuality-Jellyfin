@@ -5,10 +5,10 @@
   "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
   "owner": "floxiby",
   "category": "Maintenance",
-  "version": "1.1.0.0",
+  "version": "1.2.0.0",
   "targetAbi": "12.4.0.0",
   "status": "Active",
   "autoUpdate": false,
-  "changelog": "Score qualité par bibliothèque, selon ses propres règles; analyse automatique en lecture seule au démarrage (désactivable).",
+  "changelog": "Nouveaux contrôles configurables : numérotation des épisodes, saisons vides, classification par âge, identifiants externes mal formés, balises HTML et titres suspects. Profils personnalisés conservés.",
   "imagePath": "thumb.png"
 }

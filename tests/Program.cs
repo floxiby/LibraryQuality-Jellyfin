@@ -314,8 +314,19 @@ try
     Assert(QualityRules.Language("The young man is in a city where he meets a woman who tells him about her life and the story of their family.")=="nonFrench","English synopsis");
     Assert(QualityRules.Language("短い日本語")=="languageSuspect","Short synopsis is uncertain");
     Assert(QualityRules.Language("日本語の文章です。これは長い映画の説明であり、複数の登場人物について説明します。")=="nonFrench","Non-Latin synopsis");
+    // New checks: deliberately conservative; missing content is not the same as invalid numbering.
+    Assert(QualityRules.InvalidProviderId("Imdb","1234567")&&!QualityRules.InvalidProviderId("IMDb","tt12345678")&&QualityRules.InvalidProviderId("Tmdb","0")&&!QualityRules.InvalidProviderId("Tvdb","12345")&&!QualityRules.InvalidProviderId("Other","x/y"),"Known provider formats only");
+    Assert(QualityRules.InvalidRating("undefined")&&QualityRules.InvalidRating("99")&&!QualityRules.InvalidRating("FR-12")&&!QualityRules.InvalidRating("TV-MA")&&!QualityRules.InvalidRating("NR"),"Regional ratings remain valid");
+    Assert(QualityRules.HasHtml("<p>Synopsis</p>")&&QualityRules.HasHtml("A &amp; B")&&!QualityRules.HasHtml("2 < 3"),"HTML and encoded entities are detected");
+    Assert(QualityRules.SuspectTitles("tt12345678","Titre original")&&!QualityRules.SuspectTitles("Le film","The movie")&&!QualityRules.SuspectTitles("Film","Film"),"Normal translation and identical titles are not flagged");
+    Assert(QualityRules.InvalidEpisodeNumber(1,0,null)&&QualityRules.InvalidEpisodeNumber(1,3,2)&&!QualityRules.InvalidEpisodeNumber(0,0,null)&&!QualityRules.InvalidEpisodeNumber(1,2,4),"Specials and multi-episode files are supported");
+    var numberingSeries=Guid.NewGuid();var numberingA=Guid.NewGuid();var numberingB=Guid.NewGuid();var numberingC=Guid.NewGuid();var numberingD=Guid.NewGuid();
+    var numberingOverlap=QualityRules.OverlappingEpisodes([(numberingA,numberingSeries,1,1,3),(numberingB,numberingSeries,1,3,3),(numberingC,numberingSeries,1,5,5),(numberingD,numberingSeries,2,3,3)]);
+    Assert(numberingOverlap.SetEquals([numberingA,numberingB]),"Overlap is detected without treating missing episode or different season as duplicate");
+    Assert(QualityRules.Defaults().Single(p=>p.ItemType=="Episode").Checks.Contains("episodeNumbers")&&!QualityRules.Defaults().Single(p=>p.ItemType=="Movie").Checks.Contains("episodeNumbers"),"Episode checks only in appropriate defaults");
     var merged=cleaner.ScanQuality(ct);
     var mergedMovie=merged.Findings.Single(f=>f.Id==movies[0].Id);
+    Assert(mergedMovie.Issues.Any(i=>i.Code=="missingAgeRating")&&merged.Findings.Single(f=>f.Id==ep.Id).Issues.Any(i=>i.Code=="missingEpisodeNumber"),"New checks appear in actual reports");
     Assert(mergedMovie.Issues.Any(i=>i.Code=="missingProvider")&&mergedMovie.Issues.Any(i=>i.Code=="duplicateGenres")&&!merged.Findings.Single(f=>f.Id==season.Id).Issues.Any(i=>i.Code=="missingStudios"),"Quality preserves former audit metadata checks");
     Assert(movies.Sum(m=>m.Writes)==writes&&cleaner.History().Length==backups,"Quality scan creates no media writes or backups");
     Assert(merged.Findings.Single(f=>f.Id==season.Id).Issues.Any(i=>i.Code=="missingOverview"&&i.Severity=="warning")&&merged.Findings.Single(f=>f.Id==ep.Id).Issues.Any(i=>i.Code=="missingOverview"&&i.Severity=="warning"),"Scan warns for missing season and episode synopsis");
